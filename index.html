@@ -57,8 +57,22 @@
     .lock-box{background:#fff;color:var(--text);width:100%;max-width:360px;border-radius:14px;padding:18px}
     .print-sheet{display:none}
 
-    /* تلوين الشاشات الخارجية والداخلية */
+    /* تلوين الرئيسية وبطاقاتها */
     #tab-dashboard{background:linear-gradient(180deg,#f0f7ff 0%,#ffffff 130px);border-top-color:#0f4c81}
+    #tab-dashboard .kpi:nth-child(1){background:linear-gradient(180deg,#dbeafe,#eff6ff);border-color:#60a5fa}
+    #tab-dashboard .kpi:nth-child(2){background:linear-gradient(180deg,#dcfce7,#f0fdf4);border-color:#4ade80}
+    #tab-dashboard .kpi:nth-child(3){background:linear-gradient(180deg,#e0f2fe,#f0f9ff);border-color:#38bdf8}
+    #tab-dashboard .kpi:nth-child(4){background:linear-gradient(180deg,#fee2e2,#fef2f2);border-color:#f87171}
+    #tab-dashboard .kpi:nth-child(5){background:linear-gradient(180deg,#ede9fe,#f5f3ff);border-color:#a78bfa}
+    #tab-dashboard .qbtn:nth-child(1){background:#dbeafe;border-color:#93c5fd}
+    #tab-dashboard .qbtn:nth-child(2){background:#fee2e2;border-color:#fca5a5}
+    #tab-dashboard .qbtn:nth-child(3){background:#dcfce7;border-color:#86efac}
+    #tab-dashboard .qbtn:nth-child(4){background:#cffafe;border-color:#67e8f9}
+    #tab-dashboard .qbtn:nth-child(5){background:#fef9c3;border-color:#fde047}
+    #tab-dashboard .qbtn:nth-child(6){background:#e0e7ff;border-color:#a5b4fc}
+    #tab-dashboard .qbtn:nth-child(7){background:#ffedd5;border-color:#fdba74}
+
+    /* تلوين بقية الشاشات */
     #tab-coa{background:linear-gradient(180deg,#f5f3ff 0%,#ffffff 130px);border-top-color:#5b21b6}
     #tab-coa>h3{background:#ede9fe;color:#4c1d95;border-right-color:#5b21b6}
     #tab-coa th{background:#ede9fe;color:#4c1d95}
@@ -81,7 +95,7 @@
     #tab-logs{background:linear-gradient(180deg,#f8fafc 0%,#ffffff 130px);border-top-color:#475569}
     #tab-logs>h3{background:#e2e8f0;color:#334155;border-right-color:#475569}
 
-    /* تلوين شاشات السندات والفواتير */
+    /* تلوين السندات والفواتير */
     #tab-voucher_out{background:linear-gradient(180deg,#fff5f5 0%,#fff 120px);border-top-color:#b91c1c}
     #tab-voucher_out>h3{color:#991b1b;background:#fee2e2;border-right-color:#b91c1c}
     #tab-voucher_out th{background:#fee2e2;color:#7f1d1d}
@@ -98,11 +112,11 @@
     @media(max-width:850px){
       aside#sidebar{
         position:fixed;right:10px;left:auto;top:68px;bottom:auto;
-        width:215px;max-width:72vw;height:auto;max-height:calc(100vh - 134px);
-        z-index:35;border-radius:12px;border:1px solid var(--border);
+        width:205px;max-width:72vw;height:auto;max-height:52vh;
+        overflow-y:auto;z-index:35;border-radius:12px;border:1px solid var(--border);
         padding:8px;gap:3px;box-shadow:0 10px 28px rgba(9,50,86,.22)
       }
-      aside#sidebar .nav-item{padding:7px 9px;font-size:12px}
+      aside#sidebar .nav-item{padding:5px 8px;font-size:12px}
       aside:not(.open){display:none}
     }
 
@@ -118,8 +132,6 @@
         background:#fff;
         page-break-inside:avoid;
         break-inside:avoid;
-        page-break-after:always;
-        break-after:page;
       }
       body.size-a5 .print-sheet{width:136mm;margin:0 auto}
       body.size-a4 .print-sheet{width:194mm;margin:0 auto}
