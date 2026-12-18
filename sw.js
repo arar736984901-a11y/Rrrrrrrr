@@ -1,4 +1,5 @@
-const CACHE_NAME = 'samaa-ghaith-v2';
+
+const CACHE_NAME = 'samaa-ghaith-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -25,15 +26,17 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) =>
-      cached ||
-      fetch(event.request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return res;
+    caches.match(event.request).then((cached) => {
+      const networkFetch = fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
         })
-        .catch(() => caches.match('./index.html'))
-    )
+        .catch(() => cached);
+      return cached || networkFetch;
+    })
   );
 });
