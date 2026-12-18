@@ -124,38 +124,39 @@
     }
 
     @media print{
-      @page{size:auto;margin:6mm}
+      @page{size:A4 portrait;margin:6mm}
       *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; box-sizing:border-box; font-weight:700 !important; }
       header,aside,.bottom-nav,.no-print,.lock-overlay,section{display:none!important}
       html,body{
         margin:0!important;padding:0!important;background:#fff!important;
-        width:100%!important;height:auto!important;overflow:hidden!important;
+        width:100%!important;height:240mm!important;max-height:240mm!important;overflow:hidden!important;
       }
-      main{margin:0!important;padding:0!important;width:100%!important;overflow:hidden!important}
+      main{margin:0!important;padding:0!important;width:100%!important;height:240mm!important;overflow:hidden!important}
       .print-sheet{
-        display:block!important;width:100%!important;max-width:100%!important;
-        margin:0 auto!important;padding:2mm!important;color:#093256!important;background:#fff!important;
+        display:block!important;
+        position:fixed!important;inset:0 auto auto 0!important;
+        width:100%!important;max-width:100%!important;max-height:235mm!important;
+        margin:0!important;padding:2mm!important;color:#093256!important;background:#fff!important;
+        overflow:hidden!important;
         page-break-before:avoid!important;page-break-after:avoid!important;
         break-before:avoid!important;break-after:avoid!important;
         page-break-inside:avoid!important;break-inside:avoid!important;
       }
-      .p-top{display:grid;grid-template-columns:1.2fr 74px 1.2fr;align-items:center;gap:8px;border-bottom:2.5px solid #093256;padding-bottom:8px;margin-bottom:10px}
-      .p-top img{width:68px;height:68px;object-fit:contain;margin:0 auto;display:block}
-      .p-ar,.p-en{font-size:13px;line-height:1.45;color:#093256;overflow-wrap:anywhere}
-      .p-ar small,.p-en small{display:block;font-size:11px;color:#0f172a}
+      .p-top{display:grid;grid-template-columns:1.15fr 70px 1fr;align-items:center;gap:8px;border-bottom:2.5px solid #093256;padding-bottom:8px;margin-bottom:10px}
+      .p-top img{width:64px;height:64px;object-fit:contain;margin:0 auto;display:block}
+      .p-ar,.p-en{font-size:13.5px;line-height:1.45;color:#093256;overflow-wrap:anywhere}
+      .p-ar small,.p-en small{display:block;font-size:11.5px;color:#0f172a}
       .p-en{direction:ltr;text-align:left}
-      .p-title-wrap{display:flex;justify-content:center;align-items:center;gap:10px;margin:8px 0 12px}
-      .p-title{font-size:22px;color:#093256;background:#eef5fc!important;border:2px solid #093256!important;border-radius:6px;padding:5px 26px}
-      .p-copy-badge{font-size:14px;color:#fff!important;background:#093256!important;border-radius:6px;padding:5px 12px}
-      .p-meta-row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:#093256;margin-bottom:8px}
-      .p-grid,.p-tbl,.p-foot-tbl{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
-      .p-grid td,.p-tbl th,.p-tbl td,.p-foot-tbl td{border:1.5px solid #093256!important;padding:8px 6px;vertical-align:middle;overflow-wrap:anywhere}
+      .p-title{text-align:center;font-size:24px;color:#093256;background:#eef5fc!important;border:2px solid #093256!important;border-radius:6px;padding:6px 28px;margin:8px auto 12px;width:fit-content}
+      .p-meta-row{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;color:#093256;margin-bottom:8px}
+      .p-grid,.p-tbl,.p-foot-tbl{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+      .p-grid td,.p-tbl th,.p-tbl td,.p-foot-tbl td{border:1.5px solid #093256!important;padding:9px 8px;vertical-align:middle;overflow-wrap:anywhere}
       .p-tbl th,.p-grid td.lbl,.p-foot-tbl td.lbl{background:#dbeafe!important;color:#093256!important}
-      .p-verb{font-size:14px;color:#093256;margin:10px 0 5px}
-      .p-sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px;text-align:center;font-size:13px}
-      .p-sigs>div{border-top:2px solid #093256;padding-top:6px;color:#093256}
-      .p-sigs small{display:block;color:#0f172a;margin-top:4px;font-size:11px}
-      .p-stamp{font-size:11px;color:#0f172a;text-align:left;margin-top:10px}
+      .p-verb{font-size:15px;color:#093256;margin:12px 0 6px}
+      .p-sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px;text-align:center;font-size:14px}
+      .p-sigs>div{border-top:2px solid #093256;padding-top:8px;color:#093256}
+      .p-sigs small{display:block;color:#0f172a;margin-top:6px;font-size:12px}
+      .p-stamp{font-size:12px;color:#0f172a;text-align:left;margin-top:10px}
     }
   </style>
 </head>
@@ -357,7 +358,7 @@
     <button onclick="openTab('voucher_out')">صرف</button><button onclick="openTab('voucher_in')">قبض</button><button onclick="openTab('reports')">تقارير</button>
   </nav>
   <script>
-    const DB_KEY = 'samaa_ghaith_system_fresh_v1';
+    const DB_KEY = 'samaa_ghaith_system_v2';
     const BASE_COA = [
       ['1','الأصول','asset',''],['11','الأصول الثابتة','asset',''],['111','مباني وإنشاءات','asset',''],['112','آلات ومعدات المحطة','asset',''],['113','سيارات ووسائل نقل','asset',''],['114','أثاث وأجهزة مكتبية','asset',''],['115','مجمع إهلاك الأصول الثابتة','asset',''],
       ['12','الأصول المتداولة','asset',''],['121','الصناديق','asset',''],['12101','صندوق مبيعات اسامه مرعي','asset',''],['122','البنوك والصرافين','asset',''],['12211','بنك الكريمي الإسلامي','asset',''],['12212','بنك الأمل','asset',''],
@@ -376,7 +377,7 @@
         currentUser:'ريان الشغدري',users:[{name:'admin',pass:'1234',role:'admin'},{name:'ريان الشغدري',pass:'1234',role:'admin'}],
         locked:false,coa:BASE_COA.map(([code,name,type,cost])=>({code,name,type,cost,active:true})),
         openingDone:{},items:[{code:'1001',name:'ماء كوثر',unit:'لتر ماء',price:1.7,qty:0}],entities:[{kind:'customer',code:'12301',name:'أبو مفرح',phone:''}],
-        vouchers:[],sales:[],productions:[],entries:[],logs:[]
+        vouchers:[],sales:[],productions:[],entries:[],logs:[{time:new Date().toLocaleString('ar-YE'),user:'ريان الشغدري',event:'تهيئة النظام'}]
       };
     }
     let db = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || defaultDb();
@@ -447,10 +448,7 @@
     function deleteCoa(code){ if(db.entries.some(e=>e.debit===code||e.credit===code))return alert('لا يمكن حذف حساب عليه قيود'); db.coa=db.coa.filter(a=>a.code!==code); persist(); }
     function setOpeningBalance(){ const code=boxSelect.value,amt=Number(openingAmt.value); if(!amt||db.openingDone[code])return alert('تحقق من الرصيد أو عدم تكراره'); db.openingDone[code]=true; db.entries.push({id:'OP-'+code,date:new Date().toISOString().slice(0,10),ref:'رصيد افتتاحي',debit:code,credit:'51',amount:amt,note:'رصيد افتتاحي'}); openingAmt.value=''; persist(); }
     function addDailyIncome(){ const code=boxSelect.value,amt=Number(dailyIncomeAmt.value); if(!amt)return alert('أدخل المبلغ'); db.entries.push({id:'DI-'+Date.now(),date:new Date().toISOString().slice(0,10),ref:'دخل يومي',debit:code,credit:'41',amount:amt,note:dailyIncomeNote.value||'دخل يومي'}); dailyIncomeAmt.value=dailyIncomeNote.value=''; persist(); }
-    function nextVoucherNum(kind){
-      const nums=db.vouchers.filter(v=>v.kind===kind).map(v=>parseInt(String(v.num||'0').replace(/\D/g,''),10)).filter(n=>Number.isFinite(n)&&n>0&&n<100000);
-      return String((nums.length?Math.max(...nums):0)+1);
-    }
+    function nextVoucherNum(kind){ return String(db.vouchers.filter(v=>v.kind===kind).length+1); }
     function saveVoucher(kind,autoPost){
       const isOut=kind==='out';
       const box=isOut?voBox.value:viBox.value,acc=isOut?voAccount.value:viAccount.value,amt=Number(isOut?voAmount.value:viAmount.value),date=(isOut?voDate.value:viDate.value)||new Date().toISOString().slice(0,10);
@@ -510,24 +508,35 @@
       const actionLine=isOut
         ? `نُشعركم بأنه تم سحب مبلغ (${amt} ${curr}) على حساب (${acc?acc.name:accCode}) من صندوق (${box?box.name:boxCode}).`
         : `نُشعركم بأنه تم قبض مبلغ (${amt} ${curr}) لحساب (${acc?acc.name:accCode}) في صندوق (${box?box.name:boxCode}).`;
-      return [db.company.name,`${isOut?'إشعار سند صرف':'إشعار سند قبض'} رقم: ${num}`,actionLine,`التاريخ: ${date}`,`البيان: ${note}`].join('\n');
+      return [
+        db.company.name,
+        `${isOut?'إشعار سند صرف':'إشعار سند قبض'} رقم: ${num}`,
+        actionLine,
+        `التاريخ: ${date}`,
+        `البيان: ${note}`
+      ].join('\n');
     }
     function cleanPhone(raw){ const d=(raw||'').replace(/\D/g,''); if(!d)return ''; return d.startsWith('967')?d:(d.startsWith('0')?'967'+d.slice(1):'967'+d); }
     function shareWhatsAppText(kind){
       const msg=encodeURIComponent(buildVoucherMessage(kind));
       const phone=kind==='out'?cleanPhone(voPhone.value):cleanPhone(viPhone.value);
-      window.open(phone?`https://wa.me/${phone}?text=${msg}`:`https://wa.me/?text=${msg}`,'_blank','noopener');
+      const url=phone?`https://wa.me/${phone}?text=${msg}`:`https://wa.me/?text=${msg}`;
+      window.open(url,'_blank','noopener');
     }
     function shareSmsText(kind){
       const rawPhone=(kind==='out'?voPhone.value:viPhone.value||'').replace(/\D/g,'');
-      window.location.href=`sms:${rawPhone}?body=${encodeURIComponent(buildVoucherMessage(kind))}`;
+      const msg=encodeURIComponent(buildVoucherMessage(kind));
+      window.location.href=`sms:${rawPhone}?body=${msg}`;
     }
     async function sharePdfAndCaption(kind){
       const text=buildVoucherMessage(kind);
       if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).catch(()=>{});}
       printDoc(kind==='out'?'voucher_out':'voucher_in','أصل');
-      if(navigator.share){try{await navigator.share({title:db.company.name,text});}catch(_){}}
-      else{alert('تم فتح معاينة الطباعة لحفظ الـ PDF ونسخ البيان تلقائياً لإلصاقه في واتساب.');}
+      if(navigator.share){
+        try{await navigator.share({title:db.company.name,text});}catch(_){}
+      }else{
+        alert('تم فتح معاينة الطباعة لحفظ الـ PDF ونسخ البيان تلقائياً لإلصاقه في واتساب.');
+      }
     }
     function createSaleInvoice(){ const item=db.items.find(i=>i.code===saleItem.value),qty=Number(saleQty.value),price=Number(salePrice.value); if(!item||!qty||!price)return; const total=qty*price,inv={num:db.sales.length+1,date:new Date().toISOString().slice(0,10),customer:saleCustomer.value,box:saleBox.value,item:item.name,qty,price,total,payType:salePayType.value}; db.sales.unshift(inv); lastInvoice=inv; item.qty-=qty; db.entries.push({id:'S-'+Date.now(),date:inv.date,ref:'فاتورة مبيعات '+inv.num,debit:inv.payType==='cash'?inv.box:inv.customer,credit:'41',amount:total,note:inv.item+' - '+inv.customer}); persist(); }
     function addProduction(){ const qty=Number(prodQty.value),cost=Number(prodCost.value); if(!qty||!cost)return; if(db.items[0])db.items[0].qty+=qty; db.productions.unshift({date:new Date().toISOString().slice(0,10),qty,cost,source:prodSource.value}); db.entries.push({id:'P-'+Date.now(),date:new Date().toISOString().slice(0,10),ref:'توريد إنتاج',debit:'1241',credit:prodSource.value,amount:cost,note:'توريد إنتاج '+qty+' لتر'}); prodQty.value=prodCost.value=''; persist(); }
@@ -560,26 +569,35 @@
         const isOut=v.kind==='out';
         const currCode=v.currency==='ريال سعودي'?'SAR':v.currency==='دولار'?'USD':'YER';
         body=`
-          <div class="p-title-wrap"><div class="p-title">${isOut?'سند صرف':'سند قبض'}</div><div class="p-copy-badge">نسخة: ${copy}</div></div>
+          <div class="p-title">${isOut?'سند صرف':'سند قبض'} (${copy})</div>
           <div class="p-meta-row"><span>رقم السند: ${v.num}</span><span>التاريخ: ${v.date} ${timePart}</span></div>
-          <table class="p-grid"><tr><td class="lbl" style="width:20%">الصندوق</td><td>${box?box.name:v.box}</td><td class="lbl" style="width:18%">النسخة</td><td style="width:18%">${copy}</td></tr></table>
+          <table class="p-grid">
+            <tr><td class="lbl" style="width:22%">الصندوق</td><td>${box?box.name:v.box}</td><td class="lbl" style="width:18%">النسخة</td><td style="width:16%">${copy}</td></tr>
+          </table>
           <div class="p-verb">${isOut?'يقيد على حساب :':'يقيد إلى حساب :'}</div>
-          <table class="p-tbl"><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>المبلغ</th><th>العملة</th><th>البيان</th></tr></thead><tbody><tr><td>${v.account}</td><td>${acc?acc.name:''}</td><td>${Number(v.amount).toFixed(2)}</td><td>${v.currency}</td><td>${v.note||''}</td></tr></tbody></table>
-          <table class="p-foot-tbl" style="margin-top:8px"><tr><td class="lbl">الإجمالي:</td><td><b>${Number(v.amount).toFixed(2)}</b></td><td><b>${currCode}</b></td><td class="lbl">اسم المستخدم:</td><td>${db.currentUser}</td></tr></table>
+          <table class="p-tbl">
+            <thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>المبلغ</th><th>العملة</th><th>البيان</th></tr></thead>
+            <tbody><tr><td>${v.account}</td><td>${acc?acc.name:''}</td><td>${Number(v.amount).toFixed(2)}</td><td>${v.currency}</td><td>${v.note||''}</td></tr></tbody>
+          </table>
+          <table class="p-foot-tbl" style="margin-top:8px">
+            <tr><td class="lbl">الإجمالي:</td><td><b>${Number(v.amount).toFixed(2)}</b></td><td><b>${currCode}</b></td><td class="lbl">اسم المستخدم:</td><td>${db.currentUser}</td></tr>
+          </table>
           <div class="p-sigs"><div>توقيع المستلم<small>&nbsp;</small></div><div>توقيع الصندوق<small>&nbsp;</small></div><div>توقيع المحاسب<small>&nbsp;</small></div></div>
           <div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>
         `;
       }else if(kind==='invoice'&&lastInvoice){
         body=`
-          <div class="p-title-wrap"><div class="p-title">فاتورة مبيعات</div><div class="p-copy-badge">نسخة: ${copy}</div></div>
+          <div class="p-title">فاتورة مبيعات (${copy})</div>
           <div class="p-meta-row"><span>رقم الفاتورة: ${lastInvoice.num}</span><span>التاريخ: ${lastInvoice.date} ${timePart}</span></div>
-          <table class="p-grid"><tr><td class="lbl">النوع</td><td>${lastInvoice.payType==='cash'?'نقدي':'آجل'}</td><td class="lbl">العميل</td><td>${lastInvoice.customer}</td></tr></table>
+          <table class="p-grid">
+            <tr><td class="lbl">النوع</td><td>${lastInvoice.payType==='cash'?'نقدي':'آجل'}</td><td class="lbl">العميل</td><td>${lastInvoice.customer}</td></tr>
+          </table>
           <table class="p-tbl"><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody><tr><td>${lastInvoice.item}</td><td>${lastInvoice.qty}</td><td>${Number(lastInvoice.price).toFixed(2)}</td><td>${Number(lastInvoice.total).toFixed(2)}</td></tr></tbody></table>
           <div class="p-sigs"><div>توقيع المستلم<small>&nbsp;</small></div><div>توقيع الصندوق<small>&nbsp;</small></div><div>توقيع المحاسب<small>&nbsp;</small></div></div>
           <div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>
         `;
       }else{
-        body=`<div class="p-title-wrap"><div class="p-title">تقرير</div><div class="p-copy-badge">نسخة: ${copy}</div></div>`+document.getElementById('repContent').innerHTML+`<div class="p-sigs"><div>توقيع المستلم<small>&nbsp;</small></div><div>توقيع الصندوق<small>&nbsp;</small></div><div>توقيع المحاسب<small>&nbsp;</small></div></div><div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>`;
+        body=`<div class="p-title">تقرير (${copy})</div>`+document.getElementById('repContent').innerHTML+`<div class="p-sigs"><div>توقيع المستلم<small>&nbsp;</small></div><div>توقيع الصندوق<small>&nbsp;</small></div><div>توقيع المحاسب<small>&nbsp;</small></div></div><div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>`;
       }
       printArea.innerHTML=`<div class="p-top"><div class="p-ar">${c.name}<small>${c.addr}</small></div><img src="${c.logo}" onerror="this.style.display='none'" /><div class="p-en">AL GHAITH FOR WATER DESALINATION<small>770049260 - 771287855</small></div></div>${body}`;
       window.print();
