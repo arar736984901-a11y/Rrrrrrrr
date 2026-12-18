@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -9,13 +10,13 @@
   <link rel="icon" href="./assets/logo.png" />
   <style>
     :root{
-      --navy:#0f4c81; --navy-dark:#093256; --bg:#eef2f6; --card:#ffffff;
+      --navy:#0f4c81; --navy-dark:#093256; --bg:#e6eef6; --card:#ffffff;
       --border:#cbd5e1; --text:#0f172a; --muted:#475569; --ok:#15803d;
       --warn:#b45309; --danger:#b91c1c;
     }
     *{box-sizing:border-box}
-    body{margin:0;font-family:Tahoma,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
-    header{background:linear-gradient(90deg,var(--navy-dark),var(--navy));color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:30}
+    body{margin:0;font-family:Tahoma,"Segoe UI",sans-serif;background:linear-gradient(180deg,#dce7f3 0%,#eef3f8 100%);color:var(--text)}
+    header{background:linear-gradient(90deg,var(--navy-dark),var(--navy));color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:30;box-shadow:0 4px 14px rgba(9,50,86,.18)}
     .brand{display:flex;align-items:center;gap:10px}
     .brand img{width:42px;height:42px;border-radius:8px;object-fit:cover;background:#fff}
     .brand h1{margin:0;font-size:15px}
@@ -30,70 +31,114 @@
     button.danger{background:var(--danger);border-color:var(--danger)}
     button:disabled{opacity:.45;cursor:not-allowed}
     .layout{display:flex;min-height:calc(100vh - 60px)}
-    aside{width:255px;background:#fff;border-left:1px solid var(--border);padding:12px;display:flex;flex-direction:column;gap:6px;position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto}
-    .nav-item{width:100%;text-align:right;background:transparent;color:var(--text);border:1px solid transparent;padding:9px 11px;border-radius:8px}
-    .nav-item.active,.nav-item:hover{background:#e6f0fa;color:var(--navy-dark);border-color:#bfdbfe;font-weight:700}
+    aside{width:255px;background:linear-gradient(180deg,#f8fbff 0%,#eef4fa 100%);border-left:1px solid var(--border);padding:12px;display:flex;flex-direction:column;gap:6px;position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto}
+    .nav-item{width:100%;text-align:right;background:#fff;color:var(--text);border:1px solid #dbeafe;padding:9px 11px;border-radius:8px}
+    .nav-item.active,.nav-item:hover{background:#dbeafe;color:var(--navy-dark);border-color:#93c5fd;font-weight:700}
     main{flex:1;padding:14px 14px 76px;max-width:100%}
-    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+    .card{background:var(--card);border:1px solid var(--border);border-top:4px solid var(--navy);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(9,50,86,.07)}
+    .card>h3{background:#e6f0fa;color:var(--navy-dark);border-right:4px solid var(--navy);padding:8px 12px;border-radius:8px;margin-top:0}
     .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
-    .kpi{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px}
+    .kpi{background:linear-gradient(180deg,#f0f7ff 0%,#ffffff 100%);border:1px solid #bfdbfe;border-radius:10px;padding:10px}
     .kpi small{color:var(--muted);display:block}
     .kpi b{font-size:18px;color:var(--navy-dark)}
     .quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-    .qbtn{background:#f8fafc;color:var(--text);border:1px solid var(--border);padding:10px;text-align:center;border-radius:10px}
-    .qbtn b{display:block;font-size:13px;margin-bottom:2px}
+    .qbtn{background:linear-gradient(180deg,#f8fafc 0%,#eff6ff 100%);color:var(--text);border:1px solid #cbd5e1;padding:10px;text-align:center;border-radius:10px}
+    .qbtn b{display:block;font-size:13px;margin-bottom:2px;color:var(--navy-dark)}
     .qbtn small{color:var(--muted);font-size:11px}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
     table{width:100%;border-collapse:collapse;font-size:12px}
     th,td{padding:8px;border-bottom:1px solid var(--border);text-align:right;vertical-align:middle}
-    th{background:#f1f5f9;color:var(--navy-dark)}
+    th{background:#dbeafe;color:var(--navy-dark)}
     .status-posted{background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-weight:700;font-size:11px}
     .status-draft{background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-weight:700;font-size:11px}
-    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:6px 4px;z-index:25}
-    .bottom-nav button{background:transparent;color:var(--text);border:0;font-size:12px;padding:6px 8px}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(90deg,#f8fafc,#e2e8f0);border-top:2px solid var(--navy);display:flex;justify-content:space-around;padding:6px 4px;z-index:25}
+    .bottom-nav button{background:transparent;color:var(--navy-dark);border:0;font-size:12px;font-weight:700;padding:6px 8px}
     .lock-overlay{position:fixed;inset:0;background:rgba(9,50,86,.94);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
     .lock-box{background:#fff;color:var(--text);width:100%;max-width:360px;border-radius:14px;padding:18px}
     .print-sheet{display:none}
-    /* تلوين شاشات السندات والفواتير بنمط نظام محاسبي */
-    #tab-voucher_out,#tab-voucher_in,#tab-sales,#tab-production{border-top:4px solid var(--navy);box-shadow:0 6px 18px rgba(9,50,86,.08)}
+
+    /* تلوين الشاشات الخارجية والداخلية */
+    #tab-dashboard{background:linear-gradient(180deg,#f0f7ff 0%,#ffffff 130px);border-top-color:#0f4c81}
+    #tab-coa{background:linear-gradient(180deg,#f5f3ff 0%,#ffffff 130px);border-top-color:#5b21b6}
+    #tab-coa>h3{background:#ede9fe;color:#4c1d95;border-right-color:#5b21b6}
+    #tab-coa th{background:#ede9fe;color:#4c1d95}
+    #tab-boxes{background:linear-gradient(180deg,#fefce8 0%,#ffffff 130px);border-top-color:#a16207}
+    #tab-boxes>h3{background:#fef9c3;color:#854d0e;border-right-color:#a16207}
+    #tab-boxes th{background:#fef9c3;color:#854d0e}
+    #tab-entities{background:linear-gradient(180deg,#fdf2f8 0%,#ffffff 130px);border-top-color:#be185d}
+    #tab-entities>h3{background:#fce7f3;color:#9d174d;border-right-color:#be185d}
+    #tab-entities th{background:#fce7f3;color:#9d174d}
+    #tab-inventory{background:linear-gradient(180deg,#f0fdfa 0%,#ffffff 130px);border-top-color:#0f766e}
+    #tab-inventory>h3{background:#ccfbf1;color:#115e59;border-right-color:#0f766e}
+    #tab-inventory th{background:#ccfbf1;color:#115e59}
+    #tab-reports{background:linear-gradient(180deg,#eef2ff 0%,#ffffff 130px);border-top-color:#3730a3}
+    #tab-reports>h3{background:#e0e7ff;color:#312e81;border-right-color:#3730a3}
+    #tab-reports th{background:#e0e7ff;color:#312e81}
+    #tab-settings{background:linear-gradient(180deg,#f1f5f9 0%,#ffffff 130px);border-top-color:#334155}
+    #tab-settings>h3{background:#e2e8f0;color:#1e293b;border-right-color:#334155}
+    #tab-backup{background:linear-gradient(180deg,#fff7ed 0%,#ffffff 130px);border-top-color:#c2410c}
+    #tab-backup>h3{background:#ffedd5;color:#9a3412;border-right-color:#c2410c}
+    #tab-logs{background:linear-gradient(180deg,#f8fafc 0%,#ffffff 130px);border-top-color:#475569}
+    #tab-logs>h3{background:#e2e8f0;color:#334155;border-right-color:#475569}
+
+    /* تلوين شاشات السندات والفواتير */
     #tab-voucher_out{background:linear-gradient(180deg,#fff5f5 0%,#fff 120px);border-top-color:#b91c1c}
-    #tab-voucher_out>h3{color:#991b1b;background:#fee2e2;border-right:4px solid #b91c1c;padding:8px 12px;border-radius:8px;margin-top:0}
-    #tab-voucher_in{background:linear-gradient(180deg,#f0fdf4 0%,#fff 120px);border-top-color:#15803d}
-    #tab-voucher_in>h3{color:#166534;background:#dcfce7;border-right:4px solid #15803d;padding:8px 12px;border-radius:8px;margin-top:0}
-    #tab-sales{background:linear-gradient(180deg,#eff6ff 0%,#fff 120px);border-top-color:#0f4c81}
-    #tab-sales>h3{color:#093256;background:#dbeafe;border-right:4px solid #0f4c81;padding:8px 12px;border-radius:8px;margin-top:0}
-    #tab-production{background:linear-gradient(180deg,#ecfeff 0%,#fff 120px);border-top-color:#0e7490}
-    #tab-production>h3{color:#155e75;background:#cffafe;border-right:4px solid #0e7490;padding:8px 12px;border-radius:8px;margin-top:0}
-    #tab-voucher_out input:not([readonly]),#tab-voucher_out select,#tab-voucher_in input:not([readonly]),#tab-voucher_in select,#tab-sales input,#tab-sales select,#tab-production input,#tab-production select{background:#fff;border-color:#94a3b8}
+    #tab-voucher_out>h3{color:#991b1b;background:#fee2e2;border-right-color:#b91c1c}
     #tab-voucher_out th{background:#fee2e2;color:#7f1d1d}
+    #tab-voucher_in{background:linear-gradient(180deg,#f0fdf4 0%,#fff 120px);border-top-color:#15803d}
+    #tab-voucher_in>h3{color:#166534;background:#dcfce7;border-right-color:#15803d}
     #tab-voucher_in th{background:#dcfce7;color:#14532d}
+    #tab-sales{background:linear-gradient(180deg,#eff6ff 0%,#fff 120px);border-top-color:#0f4c81}
+    #tab-sales>h3{color:#093256;background:#dbeafe;border-right-color:#0f4c81}
     #tab-sales th{background:#dbeafe;color:#093256}
+    #tab-production{background:linear-gradient(180deg,#ecfeff 0%,#fff 120px);border-top-color:#0e7490}
+    #tab-production>h3{color:#155e75;background:#cffafe;border-right-color:#0e7490}
     #tab-production th{background:#cffafe;color:#164e63}
-    @media(max-width:850px){aside{position:fixed;right:0;top:60px;bottom:52px;height:auto;z-index:35;box-shadow:-4px 0 18px rgba(0,0,0,.15)}aside:not(.open){display:none}}
+
+    @media(max-width:850px){
+      aside#sidebar{
+        position:fixed;right:10px;left:auto;top:68px;bottom:auto;
+        width:215px;max-width:72vw;height:auto;max-height:calc(100vh - 134px);
+        z-index:35;border-radius:12px;border:1px solid var(--border);
+        padding:8px;gap:3px;box-shadow:0 10px 28px rgba(9,50,86,.22)
+      }
+      aside#sidebar .nav-item{padding:7px 9px;font-size:12px}
+      aside:not(.open){display:none}
+    }
+
     @media print{
+      @page{size:A5 portrait;margin:6mm}
+      body.size-a4{@page{size:A4 portrait;margin:8mm}}
       *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
-      header,aside,.bottom-nav,.no-print,.lock-overlay{display:none!important}
-      main{padding:0}
-      .card{border:0;padding:0;margin:0}
-      .print-sheet{display:block!important;color:#0f172a;background:#fff}
-      .p-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:3px solid #0f4c81;padding-bottom:8px;margin-bottom:10px}
-      .p-head img{width:56px;height:56px;object-fit:cover}
-      .p-ar{font-size:12px;color:#093256}
-      .p-en{text-align:left;direction:ltr;font-size:11px;color:#093256}
-      .p-title{background:#e6f0fa!important;color:#093256!important;border:1.5px solid #0f4c81!important;text-align:center;font-weight:700;font-size:16px;padding:5px 18px;margin:8px auto 12px;width:fit-content;border-radius:6px}
-      .p-meta,.p-sum{width:100%;border-collapse:collapse;margin-bottom:8px}
-      .p-verb{font-weight:700;color:#093256;margin:6px 0 4px;font-size:12px}
-      .p-note-copy{font-size:10px;color:#475569;margin-top:6px}
-      .p-bottom-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:14px}
-      .print-sheet th{background:#dbeafe!important;color:#093256!important;border:1px solid #0f4c81!important}
-      .print-sheet td{border:1px solid #94a3b8!important}
-      .p-sigs{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:center;font-size:12px}
-      .p-sigs div{border-top:1.5px solid #0f4c81;padding-top:6px;color:#093256;font-weight:700}
-      .qr-box{width:64px;height:64px;border:1px solid #0f4c81;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;padding:3px;background:#fff}
+      header,aside,.bottom-nav,.no-print,.lock-overlay,section{display:none!important}
+      main{padding:0;margin:0}
+      .print-sheet{
+        display:block!important;
+        color:#0f172a;
+        background:#fff;
+        page-break-inside:avoid;
+        break-inside:avoid;
+        page-break-after:always;
+        break-after:page;
+      }
+      body.size-a5 .print-sheet{width:136mm;margin:0 auto}
+      body.size-a4 .print-sheet{width:194mm;margin:0 auto}
+      .p-head{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:2.5px solid #0f4c81;padding-bottom:6px;margin-bottom:8px}
+      .p-head img{width:48px;height:48px;object-fit:cover}
+      .p-ar{font-size:11px;color:#093256;line-height:1.35}
+      .p-en{text-align:left;direction:ltr;font-size:10px;color:#093256;line-height:1.35}
+      .p-title{background:#e6f0fa!important;color:#093256!important;border:1.5px solid #0f4c81!important;text-align:center;font-weight:700;font-size:14px;padding:4px 16px;margin:6px auto 8px;width:fit-content;border-radius:6px}
+      .p-meta,.p-sum{width:100%;border-collapse:collapse;margin-bottom:6px;font-size:11px}
+      .p-verb{font-weight:700;color:#093256;margin:4px 0;font-size:11px}
+      .p-note-copy{font-size:10px;color:#475569;margin-top:4px}
+      .p-bottom-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:12px}
+      .print-sheet th{background:#dbeafe!important;color:#093256!important;border:1px solid #0f4c81!important;padding:5px 6px;font-size:11px}
+      .print-sheet td{border:1px solid #94a3b8!important;padding:5px 6px;font-size:11px}
+      .p-sigs{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;font-size:11px}
+      .p-sigs div{border-top:1.5px solid #0f4c81;padding-top:4px;color:#093256;font-weight:700}
+      .qr-box{width:56px;height:56px;border:1px solid #0f4c81;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;padding:2px;background:#fff}
       .qr-box i{display:block;background:#093256}
       .qr-box i.w{background:#fff}
-      body.size-a5 .print-sheet{width:148mm;margin:0 auto}
-      body.size-a4 .print-sheet{width:210mm;margin:0 auto}
     }
   </style>
 </head>
@@ -124,7 +169,7 @@
     </div>
   </header>
   <div class="layout">
-    <aside id="sidebar" class="open">
+    <aside id="sidebar">
       <button class="nav-item active" data-tab="dashboard" onclick="openTab('dashboard')">الرئيسية</button>
       <button class="nav-item" data-tab="coa" onclick="openTab('coa')">دليل الحسابات (47+)</button>
       <button class="nav-item" data-tab="boxes" onclick="openTab('boxes')">الصناديق والدخل اليومي</button>
@@ -210,7 +255,9 @@
           <input id="viNum" placeholder="رقم السند (تلقائي)" readonly /><input id="viDate" type="date" /><select id="viBox"></select>
           <select id="viCurrency"><option>ريال يمني</option><option>ريال سعودي</option><option>دولار</option></select>
           <select id="viAccount"></select><input id="viAmount" type="number" step="0.01" placeholder="المبلغ" /><input id="viNote" placeholder="البيان" />
-          <button class="ok" onclick="saveVoucher('in',true)">حفظ وترحيل</button><button class="secondary" onclick="printDoc('voucher_in','أصل')">طباعة سند القبض</button>
+          <button class="ok" onclick="saveVoucher('in',true)">حفظ وترحيل</button>
+          <button class="secondary" onclick="printDoc('voucher_in','أصل')">طباعة (أصل)</button>
+          <button class="secondary" onclick="printDoc('voucher_in','طبق الأصل')">طباعة (طبق الأصل)</button>
         </div>
         <table style="margin-top:10px"><thead><tr><th>الرقم</th><th>التاريخ</th><th>الصندوق</th><th>الحساب</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody id="viList"></tbody></table>
       </section>
@@ -220,7 +267,9 @@
           <select id="saleItem"></select><select id="saleCustomer"></select><select id="saleBox"></select>
           <select id="salePayType"><option value="cash">نقدي</option><option value="credit">آجل</option></select>
           <input id="saleQty" type="number" step="0.01" value="1000" placeholder="الكمية" /><input id="salePrice" type="number" step="0.01" value="1.7" placeholder="سعر الوحدة" />
-          <button class="ok" onclick="createSaleInvoice()">حفظ وترحيل الفاتورة</button><button class="secondary" onclick="printDoc('invoice','أصل')">طباعة الفاتورة</button>
+          <button class="ok" onclick="createSaleInvoice()">حفظ وترحيل الفاتورة</button>
+          <button class="secondary" onclick="printDoc('invoice','أصل')">طباعة (أصل)</button>
+          <button class="secondary" onclick="printDoc('invoice','طبق الأصل')">طباعة (طبق الأصل)</button>
         </div>
         <table style="margin-top:10px"><thead><tr><th>رقم</th><th>العميل</th><th>الصنف</th><th>الكمية</th><th>الإجمالي</th><th>النوع</th></tr></thead><tbody id="salesList"></tbody></table>
       </section>
@@ -312,7 +361,7 @@
       document.querySelectorAll('section[id^="tab-"]').forEach(s=>s.style.display='none');
       const target=document.getElementById('tab-'+id); if(target) target.style.display='block';
       document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
-      if(window.innerWidth<=850) document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebar').classList.remove('open');
       if(pushHistory){ const last=tabHistory[tabHistory.length-1]; if(last!==id) tabHistory.push(id); try{history.pushState({tab:id},'','#tab-'+id);}catch(_){} }
       renderAll();
     }
@@ -358,15 +407,16 @@
     function qrSvg(){ return `<div class="qr-box">${Array.from({length:25},(_,i)=>`<i class="${(i*7+3)%3===0?'w':''}"></i>`).join('')}</div>`; }
     function printDoc(kind,copyLabel){
       const c=db.company, nowStr=new Date().toLocaleString('en-GB'); let body='';
+      const singleCopy = copyLabel || 'أصل';
       if((kind==='voucher_out'||kind==='voucher_in')&&lastVoucher){
         const acc=db.coa.find(a=>a.code===lastVoucher.account), boxObj=db.coa.find(a=>a.code===lastVoucher.box);
         const title=lastVoucher.kind==='out'?'سند صرف':'سند قبض', verb=lastVoucher.kind==='out'?'يقيد على حساب :':'يقيد إلى حساب :';
         const currCode=lastVoucher.currency==='ريال سعودي'?'SAR':lastVoucher.currency==='دولار'?'USD':'YER';
-        body=`<div class="p-title">${title}</div><table class="p-meta"><tr><td><b>رقم السند:</b> ${lastVoucher.num}</td><td><b>الصندوق:</b> ${boxObj?boxObj.name:lastVoucher.box}</td><td><b>التاريخ:</b> ${lastVoucher.date} ${nowStr.split(' ')[1]||''}</td></tr></table><div class="p-verb">${verb}</div><table><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>المبلغ</th><th>العملة</th><th>البيان</th></tr></thead><tbody><tr><td>${lastVoucher.account}</td><td>${acc?acc.name:''}</td><td>${Number(lastVoucher.amount).toFixed(2)}</td><td>${lastVoucher.currency}</td><td>${lastVoucher.note}</td></tr></tbody></table><table class="p-sum"><tr><td><b>الإجمالي:</b></td><td><b>${Number(lastVoucher.amount).toFixed(2)}</b></td><td><b>${currCode}</b></td></tr><tr><td><b>اسم المستخدم:</b></td><td colspan="2">${db.currentUser}</td></tr></table><div class="p-note-copy">نسخة: ${copyLabel} — صادر إلكترونياً من نظام الحركة اليومية</div>`;
+        body=`<div class="p-title">${title}</div><table class="p-meta"><tr><td><b>رقم السند:</b> ${lastVoucher.num}</td><td><b>الصندوق:</b> ${boxObj?boxObj.name:lastVoucher.box}</td><td><b>التاريخ:</b> ${lastVoucher.date} ${nowStr.split(' ')[1]||''}</td></tr></table><div class="p-verb">${verb}</div><table><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>المبلغ</th><th>العملة</th><th>البيان</th></tr></thead><tbody><tr><td>${lastVoucher.account}</td><td>${acc?acc.name:''}</td><td>${Number(lastVoucher.amount).toFixed(2)}</td><td>${lastVoucher.currency}</td><td>${lastVoucher.note}</td></tr></tbody></table><table class="p-sum"><tr><td><b>الإجمالي:</b></td><td><b>${Number(lastVoucher.amount).toFixed(2)}</b></td><td><b>${currCode}</b></td></tr><tr><td><b>اسم المستخدم:</b></td><td colspan="2">${db.currentUser}</td></tr></table><div class="p-note-copy">نسخة: ${singleCopy} — ورقة واحدة مستقلة</div>`;
       }else if(kind==='invoice'&&lastInvoice){
-        body=`<div class="p-title">فاتورة مبيعات</div><table class="p-meta"><tr><td><b>رقم الفاتورة:</b> ${lastInvoice.num}</td><td><b>النوع:</b> ${lastInvoice.payType==='cash'?'نقدي':'آجل'}</td><td><b>التاريخ:</b> ${lastInvoice.date}</td></tr></table><table><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody><tr><td>${lastInvoice.item}</td><td>${lastInvoice.qty}</td><td>${Number(lastInvoice.price).toFixed(2)}</td><td>${Number(lastInvoice.total).toFixed(2)}</td></tr></tbody></table>`;
-      }else{ body=`<div class="p-title">تقرير (${copyLabel})</div>`+document.getElementById('repContent').innerHTML; }
-      printArea.innerHTML=`<div class="p-head"><div class="p-ar"><b>${c.name}</b><br><small>${c.addr}</small></div><img src="${c.logo}" onerror="this.style.display='none'" /><div class="p-en"><b>AL GHAITH FOR WATER DESALINATION</b><br><small>770049260 - 771287855</small></div></div>${body}<div class="p-bottom-row">${qrSvg()}<div class="p-sigs"><div>توقيع المستلم</div><div>توقيع أمين الصندوق</div><div>توقيع المحاسب</div></div></div>`;
+        body=`<div class="p-title">فاتورة مبيعات</div><table class="p-meta"><tr><td><b>رقم الفاتورة:</b> ${lastInvoice.num}</td><td><b>النوع:</b> ${lastInvoice.payType==='cash'?'نقدي':'آجل'}</td><td><b>التاريخ:</b> ${lastInvoice.date}</td></tr></table><table><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody><tr><td>${lastInvoice.item}</td><td>${lastInvoice.qty}</td><td>${Number(lastInvoice.price).toFixed(2)}</td><td>${Number(lastInvoice.total).toFixed(2)}</td></tr></tbody></table><div class="p-note-copy">نسخة: ${singleCopy} — ورقة واحدة مستقلة</div>`;
+      }else{ body=`<div class="p-title">تقرير (${singleCopy})</div>`+document.getElementById('repContent').innerHTML; }
+      printArea.innerHTML=`<div class="p-head"><div class="p-ar"><b>${c.name}</b><br><small>${c.addr}</small></div><img src="${c.logo}" onerror="this.style.display='none'" /><div class="p-en"><b>AL GHAITH FOR WATER DESALINATION</b><br><small>770049260 - 771287855</small></div></div>${body}<div class="p-bottom-row">${qrSvg()}<div class="p-sigs"><div>توقيع المستلم</div><div>توقيع الصندوق</div><div>توقيع المحاسب</div></div></div>`;
       window.print();
     }
     function renderReports(){
