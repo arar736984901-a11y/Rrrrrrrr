@@ -117,37 +117,56 @@
     }
 
     @media print{
-      @page{size:A5 portrait;margin:5mm}
-      *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+      @page{size:A5 portrait;margin:4mm}
+      *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; box-sizing:border-box; }
       header,aside,.bottom-nav,.no-print,.lock-overlay,section{display:none!important}
-      html,body{margin:0!important;padding:0!important;background:#fff!important;width:148mm;height:200mm;overflow:hidden!important}
+      html,body{margin:0!important;padding:0!important;background:#fff!important;width:100%!important;height:auto!important;overflow:visible!important}
       main{margin:0!important;padding:0!important;width:100%!important}
       .print-sheet{
         display:block!important;
-        width:138mm;
-        max-height:196mm;
-        margin:0 auto;
-        overflow:hidden;
+        width:100%!important;
+        margin:0 auto!important;
+        padding:2mm!important;
         color:#0f172a;
         background:#fff;
-        page-break-before:avoid!important;
-        page-break-after:avoid!important;
-        break-after:avoid!important;
+        page-break-inside:avoid!important;
+        break-inside:avoid!important;
       }
-      .p-top{display:grid;grid-template-columns:1.2fr 64px 1fr;align-items:center;gap:6px;border-bottom:1.5px solid #0f4c81;padding-bottom:5px;margin-bottom:6px}
-      .p-top img{width:54px;height:54px;object-fit:contain;margin:0 auto;display:block}
-      .p-ar{font-size:10px;line-height:1.35;color:#093256}
-      .p-en{font-size:9px;line-height:1.35;color:#093256;direction:ltr;text-align:left}
-      .p-brand-strip{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;color:#093256;margin-bottom:4px}
-      .p-title{text-align:center;font-size:15px;font-weight:700;color:#093256;background:#eef5fc!important;border:1px solid #0f4c81!important;border-radius:4px;padding:3px 12px;margin:4px auto 6px;width:fit-content}
-      .p-grid,.p-tbl,.p-foot-tbl{width:100%;border-collapse:collapse;font-size:10px}
-      .p-grid td,.p-tbl th,.p-tbl td,.p-foot-tbl td{border:1px solid #334155!important;padding:4px 5px;vertical-align:middle}
-      .p-tbl th,.p-grid td.lbl{background:#e6f0fa!important;color:#093256!important;font-weight:700}
-      .p-verb{font-size:10.5px;font-weight:700;color:#093256;margin:6px 0 3px}
-      .p-copy-tag{font-size:9px;color:#475569;text-align:left;margin-top:4px}
-      .p-sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center;font-size:10px}
-      .p-sigs>div{border-top:1px solid #0f4c81;padding-top:4px;color:#093256;font-weight:700}
-      .p-sigs small{display:block;font-weight:400;color:#334155;margin-top:2px}
+      .p-top{
+        display:grid;
+        grid-template-columns:1fr 62px 1fr;
+        align-items:center;
+        gap:6px;
+        border-bottom:2px solid #0f4c81;
+        padding-bottom:6px;
+        margin-bottom:8px;
+      }
+      .p-top img{width:56px;height:56px;object-fit:contain;margin:0 auto;display:block}
+      .p-ar,.p-en{font-size:11.5px;line-height:1.4;color:#093256;font-weight:700;overflow-wrap:anywhere}
+      .p-ar small,.p-en small{display:block;font-weight:400;font-size:10px;color:#1e293b}
+      .p-en{direction:ltr;text-align:left}
+      .p-brand-strip{display:none!important}
+      .p-title{
+        text-align:center;
+        font-size:20px;
+        font-weight:700;
+        color:#093256;
+        background:#eef5fc!important;
+        border:1.5px solid #0f4c81!important;
+        border-radius:6px;
+        padding:5px 22px;
+        margin:6px auto 8px;
+        width:fit-content;
+      }
+      .p-meta-row{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:#093256;margin-bottom:6px}
+      .p-grid,.p-tbl,.p-foot-tbl{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+      .p-grid td,.p-tbl th,.p-tbl td,.p-foot-tbl td{border:1.2px solid #0f4c81!important;padding:7px;vertical-align:middle;overflow-wrap:anywhere}
+      .p-tbl th,.p-grid td.lbl,.p-foot-tbl td.lbl{background:#e6f0fa!important;color:#093256!important;font-weight:700}
+      .p-verb{font-size:13px;font-weight:700;color:#093256;margin:8px 0 4px}
+      .p-sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px;text-align:center;font-size:12px}
+      .p-sigs>div{border-top:1.5px solid #0f4c81;padding-top:6px;color:#093256;font-weight:700}
+      .p-sigs small{display:block;font-weight:400;color:#0f172a;margin-top:4px;font-size:11px}
+      .p-stamp{font-size:10.5px;color:#334155;text-align:left;margin-top:8px}
     }
   </style>
 </head>
@@ -467,7 +486,9 @@
     function printDoc(kind,copyLabel){
       const c=db.company, copy=copyLabel||'أصل';
       const now=new Date();
-      const dt=`${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${now.toLocaleTimeString('en-GB',{hour12:false})}`;
+      const datePart=`${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+      const timePart=now.toLocaleTimeString('en-GB',{hour12:false});
+      const printStamp=`${datePart} ${timePart}`;
       let v=lastVoucher;
       if(kind==='voucher_out'&&(!v||v.kind!=='out'))v=db.vouchers.find(x=>x.kind==='out')||null;
       if(kind==='voucher_in'&&(!v||v.kind!=='in'))v=db.vouchers.find(x=>x.kind==='in')||null;
@@ -477,38 +498,37 @@
         const isOut=v.kind==='out';
         const currCode=v.currency==='ريال سعودي'?'SAR':v.currency==='دولار'?'USD':'YER';
         body=`
-          <div class="p-brand-strip"><span>${c.name}</span><span>Samaa Al-Ghaith Water Sta</span></div>
           <div class="p-title">${isOut?'سند صرف':'سند قبض'}</div>
+          <div class="p-meta-row"><span>رقم السند: ${v.num}</span><span>التاريخ: ${v.date} ${timePart}</span></div>
           <table class="p-grid">
-            <tr><td class="lbl">رقم السند</td><td>${v.num}</td><td class="lbl">التاريخ</td><td>${v.date} ${dt.split(' ')[1]||''}</td></tr>
-            <tr><td class="lbl">الصندوق</td><td colspan="3">${box?box.name:v.box}</td></tr>
+            <tr><td class="lbl" style="width:22%">الصندوق</td><td>${box?box.name:v.box}</td><td class="lbl" style="width:18%">النسخة</td><td style="width:16%">${copy}</td></tr>
           </table>
           <div class="p-verb">${isOut?'يقيد على حساب :':'يقيد إلى حساب :'}</div>
           <table class="p-tbl">
             <thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>المبلغ</th><th>العملة</th><th>البيان</th></tr></thead>
             <tbody><tr><td>${v.account}</td><td>${acc?acc.name:''}</td><td>${Number(v.amount).toFixed(2)}</td><td>${v.currency}</td><td>${v.note||''}</td></tr></tbody>
           </table>
-          <table class="p-foot-tbl" style="margin-top:6px">
+          <table class="p-foot-tbl" style="margin-top:8px">
             <tr><td class="lbl">الإجمالي:</td><td><b>${Number(v.amount).toFixed(2)}</b></td><td><b>${currCode}</b></td><td class="lbl">اسم المستخدم:</td><td>${db.currentUser}</td></tr>
           </table>
           <div class="p-sigs"><div>توقيع المستلم<small>&nbsp;</small></div><div>توقيع الصندوق<small>${db.currentUser}</small></div><div>توقيع المحاسب<small>&nbsp;</small></div></div>
-          <div class="p-copy-tag">${copy}</div>
+          <div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>
         `;
       }else if(kind==='invoice'&&lastInvoice){
         body=`
           <div class="p-title">فاتورة مبيعات</div>
+          <div class="p-meta-row"><span>رقم الفاتورة: ${lastInvoice.num}</span><span>التاريخ: ${lastInvoice.date} ${timePart}</span></div>
           <table class="p-grid">
-            <tr><td class="lbl">رقم الفاتورة</td><td>${lastInvoice.num}</td><td class="lbl">النوع</td><td>${lastInvoice.payType==='cash'?'نقدي':'آجل'}</td></tr>
-            <tr><td class="lbl">التاريخ</td><td>${lastInvoice.date}</td><td class="lbl">العميل</td><td>${lastInvoice.customer}</td></tr>
+            <tr><td class="lbl">النوع</td><td>${lastInvoice.payType==='cash'?'نقدي':'آجل'}</td><td class="lbl">العميل</td><td>${lastInvoice.customer}</td></tr>
           </table>
           <table class="p-tbl"><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody><tr><td>${lastInvoice.item}</td><td>${lastInvoice.qty}</td><td>${Number(lastInvoice.price).toFixed(2)}</td><td>${Number(lastInvoice.total).toFixed(2)}</td></tr></tbody></table>
           <div class="p-sigs"><div>توقيع المستلم<small>&nbsp;</small></div><div>توقيع الصندوق<small>${db.currentUser}</small></div><div>توقيع المحاسب<small>&nbsp;</small></div></div>
-          <div class="p-copy-tag">${copy}</div>
+          <div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>
         `;
       }else{
-        body=`<div class="p-title">تقرير (${copy})</div>`+document.getElementById('repContent').innerHTML;
+        body=`<div class="p-title">تقرير (${copy})</div>`+document.getElementById('repContent').innerHTML+`<div class="p-sigs"><div>توقيع المستلم<small>&nbsp;</small></div><div>توقيع الصندوق<small>${db.currentUser}</small></div><div>توقيع المحاسب<small>&nbsp;</small></div></div><div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>`;
       }
-      printArea.innerHTML=`<div class="p-top"><div class="p-ar"><b>${c.name}</b><br>${c.addr}</div><img src="${c.logo}" onerror="this.style.display='none'" /><div class="p-en"><b>AL GHAITH FOR WATER DESALINATION</b><br>770049260 - 771287855</div></div>${body}`;
+      printArea.innerHTML=`<div class="p-top"><div class="p-ar">${c.name}<small>${c.addr}</small></div><img src="${c.logo}" onerror="this.style.display='none'" /><div class="p-en">AL GHAITH FOR WATER DESALINATION<small>770049260 - 771287855</small></div></div>${body}`;
       window.print();
     }
     function renderReports(){
@@ -559,5 +579,6 @@
   </script>
 </body>
 </html>
+
 
 
