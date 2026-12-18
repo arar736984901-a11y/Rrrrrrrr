@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -57,7 +56,6 @@
     .lock-box{background:#fff;color:var(--text);width:100%;max-width:360px;border-radius:14px;padding:18px}
     .print-sheet{display:none}
 
-    /* تلوين الرئيسية وبطاقاتها */
     #tab-dashboard{background:linear-gradient(180deg,#f0f7ff 0%,#ffffff 130px);border-top-color:#0f4c81}
     #tab-dashboard .kpi:nth-child(1){background:linear-gradient(180deg,#dbeafe,#eff6ff);border-color:#60a5fa}
     #tab-dashboard .kpi:nth-child(2){background:linear-gradient(180deg,#dcfce7,#f0fdf4);border-color:#4ade80}
@@ -72,7 +70,6 @@
     #tab-dashboard .qbtn:nth-child(6){background:#e0e7ff;border-color:#a5b4fc}
     #tab-dashboard .qbtn:nth-child(7){background:#ffedd5;border-color:#fdba74}
 
-    /* تلوين بقية الشاشات */
     #tab-coa{background:linear-gradient(180deg,#f5f3ff 0%,#ffffff 130px);border-top-color:#5b21b6}
     #tab-coa>h3{background:#ede9fe;color:#4c1d95;border-right-color:#5b21b6}
     #tab-coa th{background:#ede9fe;color:#4c1d95}
@@ -95,7 +92,6 @@
     #tab-logs{background:linear-gradient(180deg,#f8fafc 0%,#ffffff 130px);border-top-color:#475569}
     #tab-logs>h3{background:#e2e8f0;color:#334155;border-right-color:#475569}
 
-    /* تلوين السندات والفواتير */
     #tab-voucher_out{background:linear-gradient(180deg,#fff5f5 0%,#fff 120px);border-top-color:#b91c1c}
     #tab-voucher_out>h3{color:#991b1b;background:#fee2e2;border-right-color:#b91c1c}
     #tab-voucher_out th{background:#fee2e2;color:#7f1d1d}
@@ -126,13 +122,7 @@
       *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
       header,aside,.bottom-nav,.no-print,.lock-overlay,section{display:none!important}
       main{padding:0;margin:0}
-      .print-sheet{
-        display:block!important;
-        color:#0f172a;
-        background:#fff;
-        page-break-inside:avoid;
-        break-inside:avoid;
-      }
+      .print-sheet{display:block!important;color:#0f172a;background:#fff;page-break-inside:avoid;break-inside:avoid}
       body.size-a5 .print-sheet{width:136mm;margin:0 auto}
       body.size-a4 .print-sheet{width:194mm;margin:0 auto}
       .p-head{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:2.5px solid #0f4c81;padding-bottom:6px;margin-bottom:8px}
@@ -227,9 +217,9 @@
         </div>
         <div class="grid" style="margin-bottom:10px">
           <input id="coaSearch" placeholder="بحث بالاسم أو الرقم..." oninput="renderCoa()" />
-          <select id="coaFilterType" onchange="renderCoa()"><option value="">كل الأنواع</option><option value="asset">أصول</option><option value="liability">خصوم</option><option value="equity">حقوق ملكية</option><option value="revenue">إيرادات</option><option value="expense">مصروفات</option></select>
-          <input id="coaCode" placeholder="رقم الحساب" /><input id="coaName" placeholder="اسم الحساب" /><input id="coaCost" placeholder="مركز التكلفة" />
-          <button class="ok" onclick="addCoaManual()">+ حفظ الحساب</button>
+          <select id="coaFilterType" onchange="onCoaTypeChange()"><option value="">كل الأنواع</option><option value="asset">أصول</option><option value="liability">خصوم</option><option value="equity">حقوق ملكية</option><option value="revenue">إيرادات</option><option value="expense">مصروفات</option></select>
+          <input id="coaCode" placeholder="رقم الحساب (تلقائي)" /><input id="coaName" placeholder="اسم الحساب" /><input id="coaCost" placeholder="مركز التكلفة" />
+          <button class="ok" onclick="addCoaManual()">+ حفظ وربط الحساب</button>
         </div>
         <table><thead><tr><th>الرمز</th><th>الاسم</th><th>النوع</th><th>مركز التكلفة</th><th>الرصيد</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="coaBody"></tbody></table>
       </section>
@@ -247,7 +237,7 @@
         <div class="grid">
           <input id="voNum" placeholder="رقم السند (تلقائي)" readonly /><input id="voManual" placeholder="رقم يدوي (اختياري)" /><input id="voDate" type="date" />
           <select id="voBox"></select><select id="voCurrency"><option>ريال يمني</option><option>ريال سعودي</option><option>دولار</option></select>
-          <select id="voAccount"></select><input id="voCost" placeholder="مركز التكلفة" />
+          <select id="voAccount" onchange="syncCostCenter('voAccount','voCost')"></select><input id="voCost" placeholder="مركز التكلفة (تلقائي)" />
           <input id="voAmount" type="number" step="0.01" placeholder="المبلغ" oninput="updateTafqeet('voAmount','voTafqeet')" />
           <input id="voTafqeet" readonly placeholder="التفقيط" /><input id="voNote" placeholder="البيان" style="grid-column:span 2" />
         </div>
@@ -266,7 +256,8 @@
         <div class="grid">
           <input id="viNum" placeholder="رقم السند (تلقائي)" readonly /><input id="viDate" type="date" /><select id="viBox"></select>
           <select id="viCurrency"><option>ريال يمني</option><option>ريال سعودي</option><option>دولار</option></select>
-          <select id="viAccount"></select><input id="viAmount" type="number" step="0.01" placeholder="المبلغ" /><input id="viNote" placeholder="البيان" />
+          <select id="viAccount" onchange="syncCostCenter('viAccount','viCost')"></select><input id="viCost" placeholder="مركز التكلفة (تلقائي)" />
+          <input id="viAmount" type="number" step="0.01" placeholder="المبلغ" /><input id="viNote" placeholder="البيان" />
           <button class="ok" onclick="saveVoucher('in',true)">حفظ وترحيل</button>
           <button class="secondary" onclick="printDoc('voucher_in','أصل')">طباعة (أصل)</button>
           <button class="secondary" onclick="printDoc('voucher_in','طبق الأصل')">طباعة (طبق الأصل)</button>
@@ -296,8 +287,8 @@
       <section id="tab-entities" class="card" style="display:none">
         <h3>العملاء / الموردون / الموظفون</h3>
         <div class="grid">
-          <select id="entKind"><option value="customer">عميل (123)</option><option value="vendor">مورد (212)</option><option value="employee">موظف / سلفة (125)</option></select>
-          <input id="entCode" placeholder="رقم الحساب" /><input id="entName" placeholder="الاسم" /><input id="entPhone" placeholder="الهاتف" />
+          <select id="entKind" onchange="suggestEntityCode(true)"><option value="customer">عميل (123)</option><option value="vendor">مورد (212)</option><option value="employee">موظف / سلفة (125)</option></select>
+          <input id="entCode" placeholder="رقم الحساب (تلقائي)" /><input id="entName" placeholder="الاسم" /><input id="entPhone" placeholder="الهاتف" />
           <button class="ok" onclick="addEntity()">إضافة وربط بالدليل</button>
         </div>
         <table style="margin-top:10px"><thead><tr><th>النوع</th><th>الرمز</th><th>الاسم</th><th>الهاتف</th></tr></thead><tbody id="entList"></tbody></table>
@@ -385,8 +376,48 @@
     function cashBalance(code){ let bal=0; for(const e of db.entries){if(e.debit===code)bal+=e.amount;if(e.credit===code)bal-=e.amount;} return bal; }
     function tafqeet(num){ num=Math.round(Number(num)||0); return num?`فقط ${num.toLocaleString('en-US')} ريالاً يمنياً لا غير`:'صفر ريال يمني لا غير'; }
     function updateTafqeet(src,dst){ document.getElementById(dst).value=tafqeet(document.getElementById(src).value); }
-    function quickAddCoa(type,prefix){ const code=prompt('رقم الحساب:',prefix+'01'); if(!code)return; const name=prompt('اسم الحساب:'); if(!name)return; if(db.coa.some(a=>a.code===code.trim()))return alert('الرمز موجود مسبقاً'); db.coa.push({code:code.trim(),name:name.trim(),type,cost:'',active:true}); persist(); }
-    function addCoaManual(){ const code=coaCode.value.trim(),name=coaName.value.trim(); if(!code||!name)return alert('أدخل الرمز والاسم'); if(db.coa.some(a=>a.code===code))return alert('الرمز موجود مسبقاً'); db.coa.push({code,name,type:coaFilterType.value||'asset',cost:coaCost.value.trim(),active:true}); coaCode.value=coaName.value=coaCost.value=''; persist(); }
+    function nextCodeForPrefix(prefix){
+      const used=new Set([...db.coa.filter(a=>a.code.startsWith(prefix)).map(a=>a.code),...db.entities.filter(e=>e.code.startsWith(prefix)).map(e=>e.code)]);
+      let n=1; while(used.has(prefix+String(n).padStart(2,'0')))n++;
+      return prefix+String(n).padStart(2,'0');
+    }
+    function suggestEntityCode(force=false){
+      const prefix=entKind.value==='vendor'?'212':entKind.value==='employee'?'125':'123';
+      if(force||!entCode.value.trim()) entCode.value=nextCodeForPrefix(prefix);
+    }
+    function suggestCoaCode(type,prefix,force=false){
+      const p=prefix||(type==='expense'?'31':type==='liability'?'212':type==='revenue'?'42':type==='equity'?'53':'12');
+      if(force||!coaCode.value.trim()) coaCode.value=nextCodeForPrefix(p);
+      if(force||!coaCost.value.trim()) coaCost.value=type;
+    }
+    function onCoaTypeChange(){ renderCoa(); suggestCoaCode(coaFilterType.value||'asset','',true); }
+    function syncCostCenter(accSelectId,costInputId){
+      const acc=db.coa.find(a=>a.code===document.getElementById(accSelectId).value);
+      document.getElementById(costInputId).value=(acc&&(acc.cost||acc.type))||'';
+    }
+    function quickAddCoa(type,prefix){
+      const code=nextCodeForPrefix(prefix);
+      const name=prompt('اسم الحساب الجديد (الرمز المقترح '+code+'):'); if(!name)return;
+      if(db.coa.some(a=>a.code===code))return alert('الرمز موجود مسبقاً');
+      db.coa.push({code,name:name.trim(),type,cost:type,active:true});
+      if(prefix==='123')db.entities.push({kind:'customer',code,name:name.trim(),phone:''});
+      if(prefix==='212')db.entities.push({kind:'vendor',code,name:name.trim(),phone:''});
+      if(prefix==='125')db.entities.push({kind:'employee',code,name:name.trim(),phone:''});
+      addLog('ربط حساب تلقائي '+code); persist();
+    }
+    function addCoaManual(){
+      const type=coaFilterType.value||'asset';
+      const prefix=type==='expense'?'31':type==='liability'?'212':type==='revenue'?'42':type==='equity'?'53':'12';
+      const code=(coaCode.value.trim()||nextCodeForPrefix(prefix)),name=coaName.value.trim();
+      if(!name)return alert('أدخل اسم الحساب');
+      if(db.coa.some(a=>a.code===code))return alert('الرمز موجود مسبقاً');
+      const cost=coaCost.value.trim()||type;
+      db.coa.push({code,name,type,cost,active:true});
+      if(code.startsWith('123')&&!db.entities.some(e=>e.code===code))db.entities.push({kind:'customer',code,name,phone:''});
+      if(code.startsWith('212')&&!db.entities.some(e=>e.code===code))db.entities.push({kind:'vendor',code,name,phone:''});
+      if(code.startsWith('125')&&!db.entities.some(e=>e.code===code))db.entities.push({kind:'employee',code,name,phone:''});
+      coaCode.value=coaName.value=coaCost.value=''; addLog('إضافة وربط حساب '+code); persist();
+    }
     function toggleCoa(code){ const a=db.coa.find(x=>x.code===code); if(a){a.active=!a.active;persist();} }
     function deleteCoa(code){ if(db.entries.some(e=>e.debit===code||e.credit===code))return alert('لا يمكن حذف حساب عليه قيود'); db.coa=db.coa.filter(a=>a.code!==code); persist(); }
     function setOpeningBalance(){ const code=boxSelect.value,amt=Number(openingAmt.value); if(!amt||db.openingDone[code])return alert('تحقق من الرصيد أو عدم تكراره'); db.openingDone[code]=true; db.entries.push({id:'OP-'+code,date:new Date().toISOString().slice(0,10),ref:'رصيد افتتاحي',debit:code,credit:'51',amount:amt,note:'رصيد افتتاحي'}); openingAmt.value=''; persist(); }
@@ -409,7 +440,14 @@
     function deleteVoucher(kind){ if(!lastVoucher||lastVoucher.posted)return alert('ألغِ الترحيل أولاً'); db.vouchers=db.vouchers.filter(v=>v.id!==lastVoucher.id); lastVoucher=null; persist(); }
     function createSaleInvoice(){ const item=db.items.find(i=>i.code===saleItem.value),qty=Number(saleQty.value),price=Number(salePrice.value); if(!item||!qty||!price)return; const total=qty*price,inv={num:db.sales.length+1,date:new Date().toISOString().slice(0,10),customer:saleCustomer.value,box:saleBox.value,item:item.name,qty,price,total,payType:salePayType.value}; db.sales.unshift(inv); lastInvoice=inv; item.qty-=qty; db.entries.push({id:'S-'+Date.now(),date:inv.date,ref:'فاتورة مبيعات '+inv.num,debit:inv.payType==='cash'?inv.box:inv.customer,credit:'41',amount:total,note:inv.item+' - '+inv.customer}); persist(); }
     function addProduction(){ const qty=Number(prodQty.value),cost=Number(prodCost.value); if(!qty||!cost)return; if(db.items[0])db.items[0].qty+=qty; db.productions.unshift({date:new Date().toISOString().slice(0,10),qty,cost,source:prodSource.value}); db.entries.push({id:'P-'+Date.now(),date:new Date().toISOString().slice(0,10),ref:'توريد إنتاج',debit:'1241',credit:prodSource.value,amount:cost,note:'توريد إنتاج '+qty+' لتر'}); prodQty.value=prodCost.value=''; persist(); }
-    function addEntity(){ const code=entCode.value.trim(),name=entName.value.trim(),kind=entKind.value; if(!code||!name)return; db.entities.push({kind,code,name,phone:entPhone.value.trim()}); if(!db.coa.some(a=>a.code===code))db.coa.push({code,name,type:kind==='vendor'?'liability':'asset',cost:kind,active:true}); entCode.value=entName.value=entPhone.value=''; persist(); }
+    function addEntity(){
+      const kind=entKind.value,prefix=kind==='vendor'?'212':kind==='employee'?'125':'123';
+      const code=(entCode.value.trim()||nextCodeForPrefix(prefix)),name=entName.value.trim();
+      if(!name)return alert('أدخل الاسم');
+      db.entities.push({kind,code,name,phone:entPhone.value.trim()});
+      if(!db.coa.some(a=>a.code===code))db.coa.push({code,name,type:kind==='vendor'?'liability':'asset',cost:kind,active:true});
+      entCode.value=''; entName.value=entPhone.value=''; addLog('إضافة وربط '+code); persist();
+    }
     function uploadLogo(e){ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{db.company.logo=r.result;persist();}; r.readAsDataURL(f); }
     function applyPaperSize(){ db.company.paper=setPaper.value; persist(); }
     function saveSettings(){ db.company.name=setCompany.value.trim()||db.company.name; db.company.addr=setAddr.value.trim()||db.company.addr; persist(); }
@@ -441,6 +479,10 @@
         repContent.innerHTML=`<table><thead><tr><th>الرمز</th><th>الحساب</th><th>مدين</th><th>دائن</th></tr></thead><tbody>${rows}</tbody></table><p>الفرق: <b>${(dr-cr).toFixed(2)}</b></p>`;
       }
     }
+    function renderCoa(){
+      const q=(coaSearch.value||'').trim(), ft=coaFilterType.value;
+      coaBody.innerHTML=db.coa.filter(a=>(!q||a.code.includes(q)||a.name.includes(q))&&(!ft||a.type===ft)).map(a=>`<tr><td>${a.code}</td><td>${a.name}</td><td>${a.type}</td><td>${a.cost||'-'}</td><td>${accountBalance(a.code).toFixed(2)}</td><td>${a.active?'نشط':'موقوف'}</td><td><button class="secondary" onclick="toggleCoa('${a.code}')">توقيف</button> <button class="danger" onclick="deleteCoa('${a.code}')">حذف</button></td></tr>`).join('');
+    }
     function renderAll(){
       hdrCompany.textContent=db.company.name; hdrAddr.textContent=db.company.addr; hdrLogo.src=db.company.logo||'./assets/logo.png';
       hdrUser.textContent='المستخدم: '+db.currentUser; setCompany.value=db.company.name; setAddr.value=db.company.addr; setPaper.value=db.company.paper||'a5';
@@ -451,10 +493,10 @@
       kpis.innerHTML=`<div class="kpi"><small>أرصدة الصناديق</small><b>${totalCash.toFixed(2)}</b></div><div class="kpi"><small>مبيعات اليوم</small><b>${salesToday.toFixed(2)}</b></div><div class="kpi"><small>مبيعات الشهر</small><b>${salesMonth.toFixed(2)}</b></div><div class="kpi"><small>مصروفات الشهر</small><b>${expMonth.toFixed(2)}</b></div><div class="kpi"><small>حسابات الدليل</small><b>${db.coa.length}</b></div>`;
       dashBoxes.innerHTML=boxes.map(b=>`<tr><td>${b.code}</td><td>${b.name}</td><td>ريال يمني</td><td>${cashBalance(b.code).toFixed(2)}</td></tr>`).join('');
       dashEntries.innerHTML=db.entries.slice(0,10).map(e=>`<tr><td>${e.date}</td><td>${e.ref}</td><td>${e.debit} / ${e.credit}</td><td>${e.note}</td><td>${e.amount.toFixed(2)}</td></tr>`).join('');
-      const q=(coaSearch.value||'').trim(), ft=coaFilterType.value;
-      coaBody.innerHTML=db.coa.filter(a=>(!q||a.code.includes(q)||a.name.includes(q))&&(!ft||a.type===ft)).map(a=>`<tr><td>${a.code}</td><td>${a.name}</td><td>${a.type}</td><td>${a.cost||'-'}</td><td>${accountBalance(a.code).toFixed(2)}</td><td>${a.active?'نشط':'موقوف'}</td><td><button class="secondary" onclick="toggleCoa('${a.code}')">توقيف</button> <button class="danger" onclick="deleteCoa('${a.code}')">حذف</button></td></tr>`).join('');
+      renderCoa();
       const boxOpts=boxes.map(b=>`<option value="${b.code}">${b.code} - ${b.name}</option>`).join(''); boxSelect.innerHTML=voBox.innerHTML=viBox.innerHTML=saleBox.innerHTML=boxOpts;
       const accOpts=db.coa.filter(a=>a.code.length>=3).map(a=>`<option value="${a.code}">${a.code} - ${a.name}</option>`).join(''); voAccount.innerHTML=viAccount.innerHTML=prodSource.innerHTML=accOpts;
+      syncCostCenter('voAccount','voCost'); syncCostCenter('viAccount','viCost');
       saleItem.innerHTML=db.items.map(i=>`<option value="${i.code}">${i.code} - ${i.name}</option>`).join(''); saleCustomer.innerHTML=db.entities.filter(e=>e.kind==='customer').map(e=>`<option value="${e.code}">${e.code} - ${e.name}</option>`).join('');
       voNum.value=nextVoucherNum('out'); viNum.value=nextVoucherNum('in'); if(!voDate.value)voDate.value=today; if(!viDate.value)viDate.value=today;
       voStatus.innerHTML=lastVoucher?`الحالة الحالية للسند ${lastVoucher.num}: <span class="${lastVoucher.posted?'status-posted':'status-draft'}">${lastVoucher.posted?'مرحّل (محمي)':'مسودة'}</span>`:'';
@@ -463,6 +505,7 @@
       salesList.innerHTML=db.sales.map(s=>`<tr><td>${s.num}</td><td>${s.customer}</td><td>${s.item}</td><td>${s.qty}</td><td>${s.total.toFixed(2)}</td><td>${s.payType==='cash'?'نقدي':'آجل'}</td></tr>`).join('');
       prodList.innerHTML=db.productions.map(p=>`<tr><td>${p.date}</td><td>${p.qty}</td><td>${p.cost.toFixed(2)}</td><td>${p.source}</td></tr>`).join('');
       entList.innerHTML=db.entities.map(e=>`<tr><td>${e.kind}</td><td>${e.code}</td><td>${e.name}</td><td>${e.phone||'-'}</td></tr>`).join('');
+      suggestEntityCode(false); suggestCoaCode(coaFilterType.value||'asset','',false);
       invList.innerHTML=db.items.map(i=>`<tr><td>${i.code}</td><td>${i.name}</td><td>${i.unit}</td><td>${i.price}</td><td>${i.qty}</td></tr>`).join('');
       logsList.innerHTML=db.logs.map(l=>`<tr><td>${l.time}</td><td>${l.user}</td><td>${l.event}</td></tr>`).join('');
       yearInfo.textContent=`السنة المالية النشطة: ${db.year} | السنوات المقفلة: ${db.lockedYears.join(', ')||'لا يوجد'}`;
@@ -474,3 +517,4 @@
   </script>
 </body>
 </html>
+
