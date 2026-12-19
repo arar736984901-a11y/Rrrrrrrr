@@ -1,4 +1,4 @@
-const CACHE_NAME = 'samaa-ghaith-v36';
+const CACHE_NAME = 'samaa-ghaith-v38';
 const ASSETS = [
   './',
   './index.html',
@@ -40,7 +40,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // للصفحات والتنقل: حاول الشبكة ثم ارجع للكاش، وإلا index.html
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
@@ -58,7 +57,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // للملفات الثابتة: كاش أولاً مع تحديث في الخلفية
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
