@@ -123,12 +123,12 @@
     }
 
     @media print{
-      @page{size:A4 portrait;margin:6mm}
+      @page{size:A4 portrait;margin:5mm}
       *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;box-sizing:border-box;font-weight:700!important}
       header,aside,.bottom-nav,.no-print,.lock-overlay,section{display:none!important}
-      html,body{margin:0!important;padding:0!important;background:#fff!important;width:100%!important;height:auto!important;overflow:visible!important}
-      main{margin:0!important;padding:0!important;width:100%!important}
-      .print-sheet{display:block!important;width:100%!important;border:2px solid #093256!important;border-radius:6px;padding:4mm!important;color:#093256!important;background:#fff!important;page-break-inside:avoid!important;break-inside:avoid!important}
+      html,body{margin:0!important;padding:0!important;background:#fff!important;width:100%!important;height:auto!important;min-height:0!important;max-height:282mm!important;overflow:hidden!important;page-break-after:avoid!important;break-after:avoid!important}
+      main{margin:0!important;padding:0!important;width:100%!important;height:auto!important;min-height:0!important;max-height:282mm!important;overflow:hidden!important;page-break-after:avoid!important;break-after:avoid!important}
+      .print-sheet{display:block!important;width:100%!important;max-height:278mm!important;overflow:hidden!important;border:2px solid #093256!important;border-radius:6px;padding:4mm!important;color:#093256!important;background:#fff!important;page-break-inside:avoid!important;break-inside:avoid!important;page-break-after:avoid!important;break-after:avoid!important}
       .p-top{display:grid;grid-template-columns:1.2fr 74px 1.2fr;align-items:center;gap:8px;border-bottom:2.5px solid #093256;padding-bottom:6px;margin-bottom:10px}
       .p-top img{width:66px;height:66px;object-fit:contain;margin:0 auto;display:block}
       .p-ar,.p-en{font-size:12.5px;line-height:1.4;color:#093256;overflow-wrap:anywhere}
@@ -136,11 +136,13 @@
       .p-en{direction:ltr;text-align:left}
       .p-title-wrap{display:flex;justify-content:center;align-items:center;gap:10px;margin:8px 0 10px}
       .p-title{font-size:21px;color:#093256;background:#eef5fc!important;border:2px solid #093256!important;border-radius:6px;padding:4px 24px}
-      .p-copy-badge{font-size:13px;color:#fff!important;background:#093256!important;border-radius:6px;padding:4px 12px}
+      .p-copy-badge{display:none!important}
       .p-meta-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#093256;margin-bottom:8px}
       .p-grid,.p-tbl,.p-foot-tbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
       .p-grid td,.p-tbl th,.p-tbl td,.p-foot-tbl td{border:1.5px solid #093256!important;padding:7px 6px;vertical-align:middle;overflow-wrap:anywhere}
       .p-tbl th,.p-grid td.lbl,.p-foot-tbl td.lbl{background:#dbeafe!important;color:#093256!important}
+      .p-words-bar{margin-top:8px;border:1.5px solid #093256!important;background:#eef5fc!important;padding:7px 10px;font-size:13px;color:#093256;display:flex;gap:8px;align-items:center}
+      .p-words-bar span.lbl{white-space:nowrap;border-left:1.5px solid #093256;padding-left:10px}
       .p-verb{font-size:13.5px;color:#093256;margin:10px 0 5px}
       .p-sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px;text-align:center;font-size:12.5px}
       .p-sigs>div{border-top:2px solid #093256;padding-top:6px;color:#093256}
@@ -730,15 +732,17 @@
         const isOut=v.kind==='out';
         const copy=copyLabel||'أصل';
         const currCode=v.currency==='ريال سعودي'?'SAR':v.currency==='دولار'?'USD':'YER';
+        const wordsText=tafqeet(v.amount,v.currency)||'-';
         const sigsHtml = isOut
           ? `<div class="p-sigs"><div>توقيع المستلم</div><div>توقيع الصندوق</div><div>توقيع المحاسب</div></div>`
           : '';
         body=`
-          <div class="p-title-wrap"><div class="p-title">${isOut?'سند صرف':'سند قبض'}</div><div class="p-copy-badge">${copy}</div></div>
+          <div class="p-title-wrap"><div class="p-title">${isOut?'سند صرف':'سند قبض'}</div></div>
           <div class="p-meta-row"><span>رقم السند: ${v.num}</span><span>النوع: ${v.payType==='credit'?'آجل':'نقدي'}</span><span>التاريخ: ${v.date} ${timePart}</span></div>
           <table class="p-grid"><tr><td class="lbl" style="width:20%">الصندوق</td><td>${box?box.name:v.box}</td><td class="lbl" style="width:18%">النسخة</td><td style="width:18%">${copy}</td></tr></table>
           <div class="p-verb">${isOut?'يقيد على حساب :':'يقيد إلى حساب :'}</div>
-          <table class="p-tbl"><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>المبلغ رقماً</th><th>المبلغ كتابةً</th><th>العملة</th><th>البيان</th></tr></thead><tbody><tr><td>${v.account}</td><td>${acc?acc.name:''}</td><td>${Number(v.amount).toFixed(2)}</td><td>${tafqeet(v.amount,v.currency)||'-'}</td><td>${v.currency}</td><td>${v.note||''}</td></tr></tbody></table>
+          <table class="p-tbl"><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>المبلغ رقماً</th><th>العملة</th><th>البيان</th></tr></thead><tbody><tr><td>${v.account}</td><td>${acc?acc.name:''}</td><td>${Number(v.amount).toFixed(2)}</td><td>${v.currency}</td><td>${v.note||''}</td></tr></tbody></table>
+          <div class="p-words-bar"><span class="lbl">المبلغ كتابةً</span><b>${wordsText}</b></div>
           <table class="p-foot-tbl" style="margin-top:8px"><tr><td class="lbl">الإجمالي:</td><td><b>${Number(v.amount).toFixed(2)}</b></td><td><b>${currCode}</b></td><td class="lbl">اسم المستخدم:</td><td>${db.currentUser}</td></tr></table>
           ${sigsHtml}
           <div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>
@@ -747,12 +751,13 @@
         const copy=copyLabel||'أصل';
         const custAcc=db.coa.find(a=>a.code===lastInvoice.customer);
         const custLabel=custAcc?`${custAcc.code} - ${custAcc.name}`:lastInvoice.customer;
+        const wordsText=tafqeet(lastInvoice.total,'ريال يمني')||'-';
         body=`
-          <div class="p-title-wrap"><div class="p-title">فاتورة مبيعات</div><div class="p-copy-badge">${copy}</div></div>
+          <div class="p-title-wrap"><div class="p-title">فاتورة مبيعات</div></div>
           <div class="p-meta-row"><span>رقم الفاتورة: ${lastInvoice.num}</span><span>النوع: ${lastInvoice.payType==='cash'?'نقدي':'آجل'}</span><span>التاريخ: ${lastInvoice.date} ${timePart}</span></div>
           <table class="p-grid"><tr><td class="lbl">العميل</td><td>${custLabel}</td><td class="lbl">النسخة</td><td>${copy}</td></tr></table>
           <table class="p-tbl"><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody><tr><td>${lastInvoice.item}</td><td>${lastInvoice.qty}</td><td>${Number(lastInvoice.price).toFixed(2)}</td><td>${Number(lastInvoice.total).toFixed(2)}</td></tr></tbody></table>
-          <div class="p-foot-tbl" style="margin-top:8px"><tr><td class="lbl">الإجمالي كتابةً:</td><td colspan="3">${tafqeet(lastInvoice.total,'ريال يمني')||'-'}</td></tr></table>
+          <div class="p-words-bar"><span class="lbl">المبلغ كتابةً</span><b>${wordsText}</b></div>
           <div class="p-sig-single"><div>توقيع العميل</div></div>
           <div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>
         `;
