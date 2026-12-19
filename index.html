@@ -125,33 +125,31 @@
     @media print{
       @page{size:A4 portrait;margin:5mm}
       *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;box-sizing:border-box;font-weight:700!important}
-      header,aside,.bottom-nav,.no-print,.lock-overlay,section{display:none!important}
-      html,body{margin:0!important;padding:0!important;background:#fff!important;width:100%!important;height:auto!important;min-height:0!important;max-height:282mm!important;overflow:hidden!important;page-break-after:avoid!important;break-after:avoid!important}
-      main{margin:0!important;padding:0!important;width:100%!important;height:auto!important;min-height:0!important;max-height:282mm!important;overflow:hidden!important;page-break-after:avoid!important;break-after:avoid!important}
-      .print-sheet{display:block!important;width:100%!important;max-height:278mm!important;overflow:hidden!important;border:2px solid #093256!important;border-radius:6px;padding:4mm!important;color:#093256!important;background:#fff!important;page-break-inside:avoid!important;break-inside:avoid!important;page-break-after:avoid!important;break-after:avoid!important}
-      .p-top{display:grid;grid-template-columns:1.2fr 74px 1.2fr;align-items:center;gap:8px;border-bottom:2.5px solid #093256;padding-bottom:6px;margin-bottom:10px}
-      .p-top img{width:66px;height:66px;object-fit:contain;margin:0 auto;display:block}
-      .p-ar,.p-en{font-size:12.5px;line-height:1.4;color:#093256;overflow-wrap:anywhere}
+      header,aside,.bottom-nav,.no-print,.lock-overlay,.layout,section{display:none!important}
+      html,body{margin:0!important;padding:0!important;background:#fff!important;width:100%!important;height:auto!important;max-height:277mm!important;overflow:hidden!important;page-break-after:avoid!important;break-after:avoid!important}
+      main{margin:0!important;padding:0!important;width:100%!important;height:auto!important;max-height:277mm!important;overflow:hidden!important;page-break-after:avoid!important;break-after:avoid!important}
+      .print-sheet,#printArea{display:block!important;position:fixed!important;inset:0!important;margin:0 auto!important;width:100%!important;max-height:277mm!important;overflow:hidden!important;border:2px solid #093256!important;border-radius:6px;padding:4mm!important;color:#093256!important;background:#fff!important;page-break-inside:avoid!important;break-inside:avoid!important;page-break-after:avoid!important;break-after:avoid!important}
+      .p-copy-badge,[class*="copy-badge"],[class*="badge-copy"],.p-words-bar{display:none!important}
+      .p-top{display:grid;grid-template-columns:1.2fr 74px 1.2fr;align-items:center;gap:8px;border-bottom:2.5px solid #093256;padding-bottom:6px;margin-bottom:8px}
+      .p-top img{width:64px;height:64px;object-fit:contain;margin:0 auto;display:block}
+      .p-ar,.p-en{font-size:12.5px;line-height:1.35;color:#093256;overflow-wrap:anywhere}
       .p-ar small,.p-en small{display:block;font-size:10.5px;color:#0f172a}
       .p-en{direction:ltr;text-align:left}
-      .p-title-wrap{display:flex;justify-content:center;align-items:center;gap:10px;margin:8px 0 10px}
-      .p-title{font-size:21px;color:#093256;background:#eef5fc!important;border:2px solid #093256!important;border-radius:6px;padding:4px 24px}
-      .p-copy-badge{display:none!important}
-      .p-meta-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#093256;margin-bottom:8px}
-      .p-grid,.p-tbl,.p-foot-tbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
-      .p-grid td,.p-tbl th,.p-tbl td,.p-foot-tbl td{border:1.5px solid #093256!important;padding:7px 6px;vertical-align:middle;overflow-wrap:anywhere}
+      .p-title-wrap{display:flex;justify-content:center;align-items:center;gap:10px;margin:6px 0 8px}
+      .p-title{font-size:20px;color:#093256;background:#eef5fc!important;border:2px solid #093256!important;border-radius:6px;padding:3px 24px}
+      .p-meta-row{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#093256;margin-bottom:6px}
+      .p-grid,.p-tbl,.p-foot-tbl{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+      .p-grid td,.p-tbl th,.p-tbl td,.p-foot-tbl td{border:1.5px solid #093256!important;padding:5px 6px!important;vertical-align:middle;overflow-wrap:anywhere}
       .p-tbl th,.p-grid td.lbl,.p-foot-tbl td.lbl{background:#dbeafe!important;color:#093256!important}
-      .p-words-bar{margin-top:8px;border:1.5px solid #093256!important;background:#eef5fc!important;padding:7px 10px;font-size:13px;color:#093256;display:flex;gap:8px;align-items:center}
-      .p-words-bar span.lbl{white-space:nowrap;border-left:1.5px solid #093256;padding-left:10px}
-      .p-verb{font-size:13.5px;color:#093256;margin:10px 0 5px}
-      .p-sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px;text-align:center;font-size:12.5px}
-      .p-sigs>div{border-top:2px solid #093256;padding-top:6px;color:#093256}
-      .p-sig-single{margin-top:24px;display:flex;justify-content:flex-end}
-      .p-sig-single>div{width:42%;border-top:2px solid #093256;padding-top:6px;text-align:center;color:#093256;font-size:12.5px}
-      .p-cert{margin-top:14px;border:1.5px solid #093256!important;background:#eef5fc!important;padding:8px 10px;font-size:12px;color:#093256;text-align:center}
-      .p-stamp{font-size:11px;color:#0f172a;text-align:left;margin-top:10px}
-      .p-report-head{border:1.5px solid #093256!important;background:#eef5fc!important;padding:7px 10px;margin-bottom:8px;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
-      .p-summary-box{margin-top:10px;border:1.5px solid #093256!important;padding:8px;font-size:12.5px}
+      .p-verb{font-size:13px;color:#093256;margin:8px 0 4px}
+      .p-sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px!important;text-align:center;font-size:12px}
+      .p-sigs>div{border-top:2px solid #093256;padding-top:5px;color:#093256}
+      .p-sig-single{margin-top:16px!important;display:flex;justify-content:flex-end}
+      .p-sig-single>div{width:42%;border-top:2px solid #093256;padding-top:5px;text-align:center;color:#093256;font-size:12px}
+      .p-cert{margin-top:12px;border:1.5px solid #093256!important;background:#eef5fc!important;padding:7px 10px;font-size:11.5px;color:#093256;text-align:center}
+      .p-meta-bottom{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;margin-top:10px!important;font-size:11px!important;color:#0f172a!important}
+      .p-report-head{border:1.5px solid #093256!important;background:#eef5fc!important;padding:6px 10px;margin-bottom:8px;font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+      .p-summary-box{margin-top:8px;border:1.5px solid #093256!important;padding:7px;font-size:12px}
     }
   </style>
 </head>
@@ -390,7 +388,7 @@
     <button onclick="openTab('voucher_out')">صرف</button><button onclick="openTab('voucher_in')">قبض</button><button onclick="openTab('reports')">كشوف</button>
   </nav>
   <script>
-    const DB_KEY = 'samaa_ghaith_clean_v38';
+    const DB_KEY = 'samaa_ghaith_clean_v39';
     const BASE_COA = [
       ['1','الأصول','asset',''],['11','الأصول الثابتة','asset',''],['111','مباني وإنشاءات','asset',''],['112','آلات ومعدات المحطة','asset',''],['113','سيارات ووسائل نقل','asset',''],['114','أثاث وأجهزة مكتبية','asset',''],['115','مجمع إهلاك الأصول الثابتة','asset',''],
       ['12','الأصول المتداولة','asset',''],['121','الصناديق','asset',''],['12101','صندوق مبيعات اسامه مرعي','asset',''],['122','البنوك والصرافين','asset',''],['12211','بنك الكريمي الإسلامي','asset',''],['12212','بنك الأمل','asset',''],
@@ -412,7 +410,7 @@
         vouchers:[],sales:[],productions:[],entries:[],logs:[]
       };
     }
-    let db = JSON.parse(localStorage.getItem(DB_KEY) || localStorage.getItem('samaa_ghaith_clean_v37') || 'null') || defaultDb();
+    let db = JSON.parse(localStorage.getItem(DB_KEY) || localStorage.getItem('samaa_ghaith_clean_v38') || localStorage.getItem('samaa_ghaith_clean_v37') || 'null') || defaultDb();
     if(!db.openingBalances) db.openingBalances = {};
     let lastVoucher = null, lastInvoice = null, editingVoucherId = null, tabHistory = ['dashboard'];
     function persist(){ localStorage.setItem(DB_KEY, JSON.stringify(db)); renderAll(); }
@@ -742,10 +740,9 @@
           <table class="p-grid"><tr><td class="lbl" style="width:20%">الصندوق</td><td>${box?box.name:v.box}</td><td class="lbl" style="width:18%">النسخة</td><td style="width:18%">${copy}</td></tr></table>
           <div class="p-verb">${isOut?'يقيد على حساب :':'يقيد إلى حساب :'}</div>
           <table class="p-tbl"><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>المبلغ رقماً</th><th>العملة</th><th>البيان</th></tr></thead><tbody><tr><td>${v.account}</td><td>${acc?acc.name:''}</td><td>${Number(v.amount).toFixed(2)}</td><td>${v.currency}</td><td>${v.note||''}</td></tr></tbody></table>
-          <div class="p-words-bar"><span class="lbl">المبلغ كتابةً</span><b>${wordsText}</b></div>
-          <table class="p-foot-tbl" style="margin-top:8px"><tr><td class="lbl">الإجمالي:</td><td><b>${Number(v.amount).toFixed(2)}</b></td><td><b>${currCode}</b></td><td class="lbl">اسم المستخدم:</td><td>${db.currentUser}</td></tr></table>
+          <table class="p-foot-tbl" style="margin-top:6px"><tr><td class="lbl" style="width:15%">الإجمالي:</td><td style="width:15%"><b>${Number(v.amount).toFixed(2)}</b></td><td style="width:10%"><b>${currCode}</b></td><td colspan="2"><b>${wordsText}</b></td></tr></table>
           ${sigsHtml}
-          <div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>
+          <div class="p-meta-bottom"><span>المستخدم: ${db.currentUser}</span><span>تاريخ الطباعة: ${printStamp}</span></div>
         `;
       }else if(kind==='invoice'&&lastInvoice){
         const copy=copyLabel||'أصل';
@@ -757,12 +754,12 @@
           <div class="p-meta-row"><span>رقم الفاتورة: ${lastInvoice.num}</span><span>النوع: ${lastInvoice.payType==='cash'?'نقدي':'آجل'}</span><span>التاريخ: ${lastInvoice.date} ${timePart}</span></div>
           <table class="p-grid"><tr><td class="lbl">العميل</td><td>${custLabel}</td><td class="lbl">النسخة</td><td>${copy}</td></tr></table>
           <table class="p-tbl"><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody><tr><td>${lastInvoice.item}</td><td>${lastInvoice.qty}</td><td>${Number(lastInvoice.price).toFixed(2)}</td><td>${Number(lastInvoice.total).toFixed(2)}</td></tr></tbody></table>
-          <div class="p-words-bar"><span class="lbl">المبلغ كتابةً</span><b>${wordsText}</b></div>
+          <table class="p-foot-tbl" style="margin-top:6px"><tr><td class="lbl" style="width:18%">الإجمالي:</td><td style="width:18%"><b>${Number(lastInvoice.total).toFixed(2)}</b></td><td colspan="2"><b>${wordsText}</b></td></tr></table>
           <div class="p-sig-single"><div>توقيع العميل</div></div>
-          <div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>
+          <div class="p-meta-bottom"><span>المستخدم: ${db.currentUser}</span><span>تاريخ الطباعة: ${printStamp}</span></div>
         `;
       }else{
-        body=document.getElementById('repContent').innerHTML+`<div class="p-cert">يُعتبر هذا الكشف مطابقاً وصحيحاً ما لم يُعترض عليه خلال المدة المحددة، ولا يُعتد به إلا بختم وتوقيع المحاسب المختص.</div><div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>`;
+        body=document.getElementById('repContent').innerHTML+`<div class="p-cert">يُعتبر هذا الكشف مطابقاً وصحيحاً ما لم يُعترض عليه خلال المدة المحددة، ولا يُعتد به إلا بختم وتوقيع المحاسب المختص.</div><div class="p-meta-bottom"><span>المستخدم: ${db.currentUser}</span><span>تاريخ الطباعة: ${printStamp}</span></div>`;
       }
       printArea.innerHTML=`<div class="p-top"><div class="p-ar">${c.name}<small>${c.addr}</small></div><img src="${c.logo}" onerror="this.style.display='none'" /><div class="p-en">AL GHAITH FOR WATER DESALINATION<small>770049260 - 771287855</small></div></div>${body}`;
       window.print();
