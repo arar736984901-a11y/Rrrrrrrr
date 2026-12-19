@@ -144,6 +144,9 @@
       .p-verb{font-size:13.5px;color:#093256;margin:10px 0 5px}
       .p-sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px;text-align:center;font-size:12.5px}
       .p-sigs>div{border-top:2px solid #093256;padding-top:6px;color:#093256}
+      .p-sig-single{margin-top:24px;display:flex;justify-content:flex-end}
+      .p-sig-single>div{width:42%;border-top:2px solid #093256;padding-top:6px;text-align:center;color:#093256;font-size:12.5px}
+      .p-cert{margin-top:14px;border:1.5px solid #093256!important;background:#eef5fc!important;padding:8px 10px;font-size:12px;color:#093256;text-align:center}
       .p-stamp{font-size:11px;color:#0f172a;text-align:left;margin-top:10px}
       .p-report-head{border:1.5px solid #093256!important;background:#eef5fc!important;padding:7px 10px;margin-bottom:8px;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
       .p-summary-box{margin-top:10px;border:1.5px solid #093256!important;padding:8px;font-size:12.5px}
@@ -237,10 +240,10 @@
           <input id="voDate" type="date" />
           <select id="voPayType"><option value="cash">نقدي</option><option value="credit">آجل</option></select>
           <select id="voBox"></select>
-          <select id="voCurrency"><option>ريال يمني</option><option>ريال سعودي</option><option>دولار</option></select>
+          <select id="voCurrency" onchange="updateTafqeet('voAmount','voTafqeet','voCurrency')"><option>ريال يمني</option><option>ريال سعودي</option><option>دولار</option></select>
           <select id="voAccount" onchange="syncCostCenter('voAccount','voCost')"></select>
           <input id="voCost" placeholder="مركز التكلفة" />
-          <input id="voAmount" type="number" step="0.01" placeholder="المبلغ" oninput="updateTafqeet('voAmount','voTafqeet')" />
+          <input id="voAmount" type="number" step="0.01" placeholder="المبلغ" oninput="updateTafqeet('voAmount','voTafqeet','voCurrency')" />
           <input id="voTafqeet" readonly placeholder="المبلغ كتابةً (التفقيط)" />
           <input id="voNote" class="span-2" placeholder="البيان" />
           <input id="voPhone" class="span-2" placeholder="رقم جوال صاحب الحساب (مثال 770049260)" />
@@ -266,10 +269,10 @@
           <input id="viDate" type="date" />
           <select id="viPayType"><option value="cash">نقدي</option><option value="credit">آجل</option></select>
           <select id="viBox"></select>
-          <select id="viCurrency"><option>ريال يمني</option><option>ريال سعودي</option><option>دولار</option></select>
+          <select id="viCurrency" onchange="updateTafqeet('viAmount','viTafqeet','viCurrency')"><option>ريال يمني</option><option>ريال سعودي</option><option>دولار</option></select>
           <select id="viAccount" onchange="syncCostCenter('viAccount','viCost')"></select>
           <input id="viCost" placeholder="مركز التكلفة" />
-          <input id="viAmount" type="number" step="0.01" placeholder="المبلغ" oninput="updateTafqeet('viAmount','viTafqeet')" />
+          <input id="viAmount" type="number" step="0.01" placeholder="المبلغ" oninput="updateTafqeet('viAmount','viTafqeet','viCurrency')" />
           <input id="viTafqeet" readonly placeholder="المبلغ كتابةً (التفقيط)" />
           <input id="viNote" placeholder="البيان" />
           <input id="viPhone" class="span-2" placeholder="رقم جوال صاحب الحساب (مثال 770049260)" />
@@ -385,7 +388,7 @@
     <button onclick="openTab('voucher_out')">صرف</button><button onclick="openTab('voucher_in')">قبض</button><button onclick="openTab('reports')">كشوف</button>
   </nav>
   <script>
-    const DB_KEY = 'samaa_ghaith_clean_v37';
+    const DB_KEY = 'samaa_ghaith_clean_v38';
     const BASE_COA = [
       ['1','الأصول','asset',''],['11','الأصول الثابتة','asset',''],['111','مباني وإنشاءات','asset',''],['112','آلات ومعدات المحطة','asset',''],['113','سيارات ووسائل نقل','asset',''],['114','أثاث وأجهزة مكتبية','asset',''],['115','مجمع إهلاك الأصول الثابتة','asset',''],
       ['12','الأصول المتداولة','asset',''],['121','الصناديق','asset',''],['12101','صندوق مبيعات اسامه مرعي','asset',''],['122','البنوك والصرافين','asset',''],['12211','بنك الكريمي الإسلامي','asset',''],['12212','بنك الأمل','asset',''],
@@ -407,7 +410,7 @@
         vouchers:[],sales:[],productions:[],entries:[],logs:[]
       };
     }
-    let db = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || defaultDb();
+    let db = JSON.parse(localStorage.getItem(DB_KEY) || localStorage.getItem('samaa_ghaith_clean_v37') || 'null') || defaultDb();
     if(!db.openingBalances) db.openingBalances = {};
     let lastVoucher = null, lastInvoice = null, editingVoucherId = null, tabHistory = ['dashboard'];
     function persist(){ localStorage.setItem(DB_KEY, JSON.stringify(db)); renderAll(); }
@@ -440,8 +443,57 @@
     }
     function accountBalance(code){ const acc=db.coa.find(a=>a.code===code); if(!acc)return 0; let bal=0; for(const e of db.entries){if(e.debit===code)bal+=e.amount;if(e.credit===code)bal-=e.amount;} return (acc.type==='liability'||acc.type==='equity'||acc.type==='revenue')?-bal:bal; }
     function cashBalance(code){ let bal=0; for(const e of db.entries){if(e.debit===code)bal+=e.amount;if(e.credit===code)bal-=e.amount;} return bal; }
-    function tafqeet(num){ num=Math.round(Number(num)||0); return num?`فقط ${num.toLocaleString('en-US')} ريالاً يمنياً لا غير`:''; }
-    function updateTafqeet(src,dst){ document.getElementById(dst).value=tafqeet(document.getElementById(src).value); }
+
+    function numberToArabicWords(n){
+      n = Math.floor(Math.abs(Number(n) || 0));
+      if(n === 0) return 'صفر';
+      const ones = ['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'];
+      const tens = ['','عشرة','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+      const teens = ['عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+      const hundreds = ['','مائة','مئتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
+      function under1000(num){
+        const parts = [];
+        const h = Math.floor(num / 100);
+        const rem = num % 100;
+        if(h) parts.push(hundreds[h]);
+        if(rem > 0){
+          if(rem < 10) parts.push(ones[rem]);
+          else if(rem < 20) parts.push(teens[rem - 10]);
+          else{
+            const u = rem % 10, t = Math.floor(rem / 10);
+            if(u) parts.push(`${ones[u]} و${tens[t]}`);
+            else parts.push(tens[t]);
+          }
+        }
+        return parts.join(' و');
+      }
+      function groupLabel(count, singular, dual, plural, tensWord){
+        if(count === 1) return singular;
+        if(count === 2) return dual;
+        if(count >= 3 && count <= 10) return `${under1000(count)} ${plural}`;
+        return `${under1000(count)} ${tensWord}`;
+      }
+      const chunks = [];
+      const billions = Math.floor(n / 1e9); n %= 1e9;
+      const millions = Math.floor(n / 1e6); n %= 1e6;
+      const thousands = Math.floor(n / 1e3); n %= 1e3;
+      if(billions) chunks.push(groupLabel(billions,'مليار','ملياران','مليارات','ملياراً'));
+      if(millions) chunks.push(groupLabel(millions,'مليون','مليونان','ملايين','مليوناً'));
+      if(thousands) chunks.push(groupLabel(thousands,'ألف','ألفان','آلاف','ألفاً'));
+      if(n) chunks.push(under1000(n));
+      return chunks.join(' و');
+    }
+    function tafqeet(num, currencyLabel='ريال يمني'){
+      const val = Number(num) || 0;
+      if(!val) return '';
+      const words = numberToArabicWords(val);
+      const cur = currencyLabel === 'ريال سعودي' ? 'ريال سعودي' : currencyLabel === 'دولار' ? 'دولار أمريكي' : 'ريال يمني';
+      return `فقط ${words} ${cur} لا غير`;
+    }
+    function updateTafqeet(src,dst,curId){
+      const cur = curId ? document.getElementById(curId).value : 'ريال يمني';
+      document.getElementById(dst).value = tafqeet(document.getElementById(src).value, cur);
+    }
     function nextCodeForPrefix(prefix){
       const used=new Set([...db.coa.filter(a=>a.code.startsWith(prefix)).map(a=>a.code),...db.entities.filter(e=>e.code.startsWith(prefix)).map(e=>e.code)]);
       let n=1; while(used.has(prefix+String(n).padStart(2,'0')))n++;
@@ -519,11 +571,11 @@
       if(v.kind==='out'){
         openTab('voucher_out');
         voNum.value=v.num; voDate.value=v.date; voPayType.value=v.payType||'cash'; voBox.value=v.box; voCurrency.value=v.currency;
-        voAccount.value=v.account; syncCostCenter('voAccount','voCost'); voAmount.value=v.amount; updateTafqeet('voAmount','voTafqeet'); voNote.value=v.note;
+        voAccount.value=v.account; syncCostCenter('voAccount','voCost'); voAmount.value=v.amount; updateTafqeet('voAmount','voTafqeet','voCurrency'); voNote.value=v.note;
       }else{
         openTab('voucher_in');
         viNum.value=v.num; viDate.value=v.date; viPayType.value=v.payType||'cash'; viBox.value=v.box; viCurrency.value=v.currency;
-        viAccount.value=v.account; syncCostCenter('viAccount','viCost'); viAmount.value=v.amount; updateTafqeet('viAmount','viTafqeet'); viNote.value=v.note;
+        viAccount.value=v.account; syncCostCenter('viAccount','viCost'); viAmount.value=v.amount; updateTafqeet('viAmount','viTafqeet','viCurrency'); viNote.value=v.note;
       }
     }
     function postVoucher(kind){ const v=getActiveVoucher(kind); if(!v)return alert('احفظ السند أولاً'); postVoucherById(v.id); }
@@ -672,34 +724,40 @@
       const printStamp=`${datePart} ${timePart}`;
       let body='';
       if(kind==='voucher_out'||kind==='voucher_in'){
-        const v=getActiveVoucher(kind==='out'?'out':'in');
+        const v=getActiveVoucher(kind==='voucher_out'?'out':'in');
         if(!v)return alert('لا يوجد سند للطباعة');
         const acc=db.coa.find(a=>a.code===v.account), box=db.coa.find(a=>a.code===v.box);
         const isOut=v.kind==='out';
         const copy=copyLabel||'أصل';
         const currCode=v.currency==='ريال سعودي'?'SAR':v.currency==='دولار'?'USD':'YER';
+        const sigsHtml = isOut
+          ? `<div class="p-sigs"><div>توقيع المستلم</div><div>توقيع الصندوق</div><div>توقيع المحاسب</div></div>`
+          : '';
         body=`
           <div class="p-title-wrap"><div class="p-title">${isOut?'سند صرف':'سند قبض'}</div><div class="p-copy-badge">${copy}</div></div>
           <div class="p-meta-row"><span>رقم السند: ${v.num}</span><span>النوع: ${v.payType==='credit'?'آجل':'نقدي'}</span><span>التاريخ: ${v.date} ${timePart}</span></div>
           <table class="p-grid"><tr><td class="lbl" style="width:20%">الصندوق</td><td>${box?box.name:v.box}</td><td class="lbl" style="width:18%">النسخة</td><td style="width:18%">${copy}</td></tr></table>
           <div class="p-verb">${isOut?'يقيد على حساب :':'يقيد إلى حساب :'}</div>
-          <table class="p-tbl"><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>المبلغ رقماً</th><th>المبلغ كتابةً</th><th>العملة</th><th>البيان</th></tr></thead><tbody><tr><td>${v.account}</td><td>${acc?acc.name:''}</td><td>${Number(v.amount).toFixed(2)}</td><td>${tafqeet(v.amount)||'-'}</td><td>${v.currency}</td><td>${v.note||''}</td></tr></tbody></table>
+          <table class="p-tbl"><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>المبلغ رقماً</th><th>المبلغ كتابةً</th><th>العملة</th><th>البيان</th></tr></thead><tbody><tr><td>${v.account}</td><td>${acc?acc.name:''}</td><td>${Number(v.amount).toFixed(2)}</td><td>${tafqeet(v.amount,v.currency)||'-'}</td><td>${v.currency}</td><td>${v.note||''}</td></tr></tbody></table>
           <table class="p-foot-tbl" style="margin-top:8px"><tr><td class="lbl">الإجمالي:</td><td><b>${Number(v.amount).toFixed(2)}</b></td><td><b>${currCode}</b></td><td class="lbl">اسم المستخدم:</td><td>${db.currentUser}</td></tr></table>
-          <div class="p-sigs"><div>توقيع المستلم</div><div>توقيع الصندوق</div><div>توقيع المحاسب</div></div>
+          ${sigsHtml}
           <div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>
         `;
       }else if(kind==='invoice'&&lastInvoice){
         const copy=copyLabel||'أصل';
+        const custAcc=db.coa.find(a=>a.code===lastInvoice.customer);
+        const custLabel=custAcc?`${custAcc.code} - ${custAcc.name}`:lastInvoice.customer;
         body=`
           <div class="p-title-wrap"><div class="p-title">فاتورة مبيعات</div><div class="p-copy-badge">${copy}</div></div>
           <div class="p-meta-row"><span>رقم الفاتورة: ${lastInvoice.num}</span><span>النوع: ${lastInvoice.payType==='cash'?'نقدي':'آجل'}</span><span>التاريخ: ${lastInvoice.date} ${timePart}</span></div>
-          <table class="p-grid"><tr><td class="lbl">العميل</td><td>${lastInvoice.customer}</td><td class="lbl">النسخة</td><td>${copy}</td></tr></table>
+          <table class="p-grid"><tr><td class="lbl">العميل</td><td>${custLabel}</td><td class="lbl">النسخة</td><td>${copy}</td></tr></table>
           <table class="p-tbl"><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody><tr><td>${lastInvoice.item}</td><td>${lastInvoice.qty}</td><td>${Number(lastInvoice.price).toFixed(2)}</td><td>${Number(lastInvoice.total).toFixed(2)}</td></tr></tbody></table>
-          <div class="p-sigs"><div>توقيع المستلم</div><div>توقيع الصندوق</div><div>توقيع المحاسب</div></div>
+          <div class="p-foot-tbl" style="margin-top:8px"><tr><td class="lbl">الإجمالي كتابةً:</td><td colspan="3">${tafqeet(lastInvoice.total,'ريال يمني')||'-'}</td></tr></table>
+          <div class="p-sig-single"><div>توقيع العميل</div></div>
           <div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>
         `;
       }else{
-        body=document.getElementById('repContent').innerHTML+`<div class="p-sigs"><div>توقيع المستلم</div><div>توقيع الصندوق</div><div>توقيع المحاسب</div></div><div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>`;
+        body=document.getElementById('repContent').innerHTML+`<div class="p-cert">يُعتبر هذا الكشف مطابقاً وصحيحاً ما لم يُعترض عليه خلال المدة المحددة، ولا يُعتد به إلا بختم وتوقيع المحاسب المختص.</div><div class="p-stamp">تاريخ الطباعة: ${printStamp}</div>`;
       }
       printArea.innerHTML=`<div class="p-top"><div class="p-ar">${c.name}<small>${c.addr}</small></div><img src="${c.logo}" onerror="this.style.display='none'" /><div class="p-en">AL GHAITH FOR WATER DESALINATION<small>770049260 - 771287855</small></div></div>${body}`;
       window.print();
