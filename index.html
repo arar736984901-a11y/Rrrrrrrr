@@ -215,8 +215,8 @@
           <button class="qbtn" onclick="openTab('voucher_out')"><b>سند صرف</b><small>صرف من الصندوق</small></button>
           <button class="qbtn" onclick="openTab('voucher_in')"><b>سند قبض</b><small>تحصيل وإيداع</small></button>
           <button class="qbtn" onclick="openTab('production')"><b>توريد إنتاج مياه</b><small>إدخال إلى 1241</small></button>
-          <button class="qbtn" onclick="openTab('boxes')"><b>الدخل اليومي</b><small>إدخال دخل الصندوق</small></button>
-          <button class="qbtn" onclick="openTab('reports')"><b>كشوف الحساب</b><small>صندوق / فرعي / ميزان</small></button>
+          <button class="qbtn" onclick="openTab('boxes')"><b>الدخل اليومي</b><small>إدخال وتعديل الدخل</small></button>
+          <button class="qbtn" onclick="openTab('reports')"><b>كشوف الحساب</b><small>صندوق / عميل / موظف</small></button>
           <button class="qbtn" onclick="openTab('backup')"><b>النسخ الاحتياطي</b><small>JSON وإقفال السنة</small></button>
         </div>
         <h3 style="margin:14px 0 8px">أرصدة الصناديق</h3>
@@ -237,11 +237,25 @@
       <section id="tab-boxes" class="card" style="display:none">
         <h3>الصناديق والدخل اليومي</h3>
         <div class="grid">
-          <select id="boxSelect"></select><input id="openingAmt" type="number" step="0.01" placeholder="رصيد افتتاحي (مرة واحدة)" />
+          <select id="boxSelect"></select>
+          <input id="openingAmt" type="number" step="0.01" placeholder="رصيد افتتاحي (مرة واحدة)" />
           <button class="secondary" onclick="setOpeningBalance()">اعتماد رصيد افتتاحي</button>
-          <input id="dailyIncomeAmt" type="number" step="0.01" placeholder="دخل يومي" /><input id="dailyIncomeNote" placeholder="بيان الدخل اليومي" />
-          <button class="ok" onclick="addDailyIncome()">ترحيل دخل يومي</button>
+          <input id="dailyIncomeDate" type="date" />
+          <input id="dailyIncomeAmt" type="number" step="0.01" placeholder="دخل يومي" />
+          <input id="dailyIncomeNote" placeholder="بيان الدخل اليومي" />
+          <button class="ok" onclick="saveDailyIncome()">حفظ / تحديث دخل يومي</button>
+          <button class="secondary" onclick="resetDailyIncomeForm()">إلغاء التعديل</button>
         </div>
+        <div class="no-print" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="closeDayDate" type="date" />
+          <button class="warn" onclick="rolloverDayToNext()">إغلاق اليوم وترحيل المتبقي كرصيد افتتاحي لليوم التالي</button>
+          <button class="secondary" onclick="openTab('voucher_out')">الانتقال لصرف سند من الصندوق</button>
+        </div>
+        <h3 style="margin:14px 0 8px">سجل الدخل اليومي (قابل للتعديل والحذف)</h3>
+        <table>
+          <thead><tr><th>التاريخ</th><th>الصندوق</th><th>المبلغ</th><th>البيان</th><th>إجراء</th></tr></thead>
+          <tbody id="dailyIncomeList"></tbody>
+        </table>
       </section>
       <section id="tab-voucher_out" class="card" style="display:none">
         <h3>سند صرف</h3>
@@ -284,17 +298,22 @@
           <input id="viCost" placeholder="مركز التكلفة" />
           <input id="viAmount" type="number" step="0.01" placeholder="المبلغ" oninput="updateTafqeet('viAmount','viTafqeet','viCurrency')" />
           <input id="viTafqeet" readonly placeholder="المبلغ كتابةً (التفقيط)" />
-          <input id="viNote" placeholder="البيان" />
+          <input id="viNote" class="span-2" placeholder="البيان" />
           <input id="viPhone" class="span-2" placeholder="رقم جوال صاحب الحساب (مثال 770049260)" />
+        </div>
+        <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+          <button class="ok" onclick="saveVoucher('in',false)">حفظ</button>
           <button class="ok" onclick="saveVoucher('in',true)">حفظ وترحيل</button>
+          <button onclick="postVoucher('in')">ترحيل</button>
           <button class="warn" onclick="unpostVoucher('in')">إلغاء الترحيل</button>
-          <button class="danger" onclick="deleteVoucher('in')">حذف</button>
           <button class="secondary" onclick="printDoc('voucher_in','أصل')">طباعة (أصل)</button>
           <button class="secondary" onclick="printDoc('voucher_in','طبق الأصل')">طباعة (طبق الأصل)</button>
           <button class="ok" onclick="shareWhatsAppText('in')">واتساب (إشعار)</button>
           <button class="secondary" onclick="shareSmsText('in')">رسالة SMS</button>
           <button class="secondary" onclick="sharePdfAndCaption('in')">مشاركة PDF + بيان</button>
+          <button class="danger" onclick="deleteVoucher('in')">حذف</button>
         </div>
+        <div id="viStatus" style="margin-top:8px"></div>
         <table style="margin-top:10px"><thead><tr><th>الرقم</th><th>التاريخ</th><th>النوع</th><th>الصندوق</th><th>الحساب</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="viList"></tbody></table>
       </section>
       <section id="tab-sales" class="card" style="display:none">
@@ -334,15 +353,17 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <h3 style="margin:0">التقارير وكشوف الحساب</h3>
           <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
-            <select id="repType" onchange="renderReports()">
-              <option value="box">كشف حساب الصندوق (تفصيلي)</option>
+            <select id="repType" onchange="onRepTypeChange()">
+              <option value="box">حركة صندوق (مستقل)</option>
+              <option value="customer">كشف حساب عميل (مستقل)</option>
+              <option value="employee">كشف حساب موظف/سلفة (مستقل)</option>
               <option value="sub">كشف حساب فرعي</option>
               <option value="trial">ميزان المراجعة</option>
             </select>
             <select id="repAccount" onchange="renderReports()"></select>
             <input id="repFrom" type="date" onchange="renderReports()" />
             <input id="repTo" type="date" onchange="renderReports()" />
-            <button class="secondary" onclick="printDoc('report')">طباعة الكشف</button>
+            <button class="ok" onclick="printDoc('report')">طباعة الكشف المحدد</button>
           </div>
         </div>
         <div id="repContent" style="margin-top:10px"></div>
@@ -412,12 +433,12 @@
     const KIND_AR = {customer:'عميل',vendor:'مورد',employee:'موظف'};
     function defaultDb(){
       return {
-        year:new Date().getFullYear(),lockedYears:[],
+        year:new Date().getFullYear(),lockedYears:[],rolledDays:{},
         company:{name:'محطة سماء الغيث للمياه الصحية',addr:'تعز - مفرق ماوية - خط الجند - جوار محطة الدهبلي | 770049260 - 771287855',logo:'./assets/logo.png',paper:'a4'},
         currentUser:'ريان الشغدري',users:[{name:'admin',pass:'1234',role:'admin'},{name:'ريان الشغدري',pass:'1234',role:'admin'}],
         locked:false,coa:BASE_COA.map(([code,name,type,cost])=>({code,name,type,cost,active:true})),
         openingDone:{},openingBalances:{},items:[{code:'1001',name:'ماء كوثر',unit:'لتر ماء',price:1.7,qty:0}],entities:[{kind:'customer',code:'12301',name:'أبو مفرح',phone:''}],
-        vouchers:[],sales:[],productions:[],entries:[],logs:[]
+        dailyIncomes:[],vouchers:[],sales:[],productions:[],entries:[],logs:[]
       };
     }
     let db = defaultDb();
@@ -426,7 +447,10 @@
       if(raw){ const parsed = JSON.parse(raw); if(parsed && Array.isArray(parsed.coa)) db = parsed; }
     }catch(_){ db = defaultDb(); }
     if(!db.openingBalances) db.openingBalances = {};
-    let lastVoucher = null, lastInvoice = null, editingVoucherId = null, tabHistory = ['dashboard'];
+    if(!Array.isArray(db.dailyIncomes)) db.dailyIncomes = [];
+    if(!db.rolledDays) db.rolledDays = {};
+
+    let lastVoucher = null, lastInvoice = null, editingVoucherId = null, editingDailyId = null, tabHistory = ['dashboard'];
     function persist(){ try{ localStorage.setItem(DB_KEY, JSON.stringify(db)); }catch(_){} renderAll(); }
     function addLog(event){ db.logs.unshift({time:new Date().toLocaleString('ar-YE'),user:db.currentUser,event}); db.logs=db.logs.slice(0,200); }
     function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('open'); }
@@ -539,8 +563,75 @@
     }
     function toggleCoa(code){ const a=db.coa.find(x=>x.code===code); if(a){a.active=!a.active;persist();} }
     function deleteCoa(code){ if(db.entries.some(e=>e.debit===code||e.credit===code))return alert('لا يمكن حذف حساب عليه قيود'); db.coa=db.coa.filter(a=>a.code!==code); persist(); }
+
     function setOpeningBalance(){ const code=boxSelect.value,amt=Number(openingAmt.value); if(!amt||db.openingDone[code])return alert('تحقق من الرصيد أو عدم تكراره'); db.openingDone[code]=true; db.entries.push({id:'OP-'+code,date:new Date().toISOString().slice(0,10),ref:'رصيد افتتاحي',debit:code,credit:'51',amount:amt,note:'رصيد افتتاحي'}); openingAmt.value=''; persist(); }
-    function addDailyIncome(){ const code=boxSelect.value,amt=Number(dailyIncomeAmt.value); if(!amt)return alert('أدخل المبلغ'); db.entries.push({id:'DI-'+Date.now(),date:new Date().toISOString().slice(0,10),ref:'دخل يومي',debit:code,credit:'41',amount:amt,note:dailyIncomeNote.value||'دخل يومي'}); dailyIncomeAmt.value=dailyIncomeNote.value=''; persist(); }
+    function resetDailyIncomeForm(){ editingDailyId=null; dailyIncomeAmt.value=''; dailyIncomeNote.value=''; }
+    function saveDailyIncome(){
+      const code=boxSelect.value, amt=Number(dailyIncomeAmt.value);
+      const date=dailyIncomeDate.value||new Date().toISOString().slice(0,10);
+      const note=(dailyIncomeNote.value||'دخل يومي').trim();
+      if(!amt)return alert('أدخل المبلغ');
+      if(editingDailyId){
+        const row=db.dailyIncomes.find(x=>x.id===editingDailyId);
+        if(row){
+          row.date=date; row.box=code; row.amount=amt; row.note=note;
+          db.entries=db.entries.filter(e=>e.id!=='DI-'+row.id);
+          db.entries.unshift({id:'DI-'+row.id,date,ref:'دخل يومي',debit:code,credit:'41',amount:amt,note});
+          addLog('تعديل دخل يومي '+row.id);
+        }
+        editingDailyId=null;
+      }else{
+        const id=String(Date.now());
+        db.dailyIncomes.unshift({id,date,box:code,amount:amt,note});
+        db.entries.unshift({id:'DI-'+id,date,ref:'دخل يومي',debit:code,credit:'41',amount:amt,note});
+        addLog('ترحيل دخل يومي '+amt);
+      }
+      dailyIncomeAmt.value=dailyIncomeNote.value='';
+      persist();
+    }
+    function editDailyIncome(id){
+      const row=db.dailyIncomes.find(x=>x.id===id); if(!row)return;
+      editingDailyId=row.id; boxSelect.value=row.box; dailyIncomeDate.value=row.date; dailyIncomeAmt.value=row.amount; dailyIncomeNote.value=row.note;
+    }
+    function deleteDailyIncome(id){
+      if(!confirm('حذف سجل الدخل اليومي وقيده المحاسبي؟'))return;
+      db.dailyIncomes=db.dailyIncomes.filter(x=>x.id!==id);
+      db.entries=db.entries.filter(e=>e.id!=='DI-'+id);
+      if(editingDailyId===id)editingDailyId=null;
+      addLog('حذف دخل يومي '+id);
+      persist();
+    }
+    function nextDateStr(dateStr){
+      const d=new Date(dateStr+'T00:00:00');
+      if(Number.isNaN(d.getTime()))return new Date().toISOString().slice(0,10);
+      d.setDate(d.getDate()+1);
+      return d.toISOString().slice(0,10);
+    }
+    function rolloverDayToNext(){
+      const day=closeDayDate.value||new Date().toISOString().slice(0,10);
+      if(db.rolledDays[day])return alert(`تم ترحيل أرصدة يوم ${day} مسبقاً`);
+      const nextDay=nextDateStr(day);
+      const boxes=db.coa.filter(a=>a.code.startsWith('121')&&a.code.length>3);
+      let moved=0;
+      for(const b of boxes){
+        const bal=Number(cashBalance(b.code).toFixed(2));
+        if(Math.abs(bal)>0.001){
+          const id=`DAYOB-${day}-${b.code}`;
+          db.entries=db.entries.filter(e=>e.id!==id);
+          db.entries.push({
+            id,date:nextDay,ref:`رصيد افتتاحي ${nextDay}`,
+            debit:bal>=0?b.code:'51',credit:bal>=0?'51':b.code,
+            amount:Math.abs(bal),note:`رصيد متبقي من يوم ${day}`
+          });
+          moved++;
+        }
+      }
+      db.rolledDays[day]=nextDay;
+      addLog(`إغلاق يوم ${day} وترحيل ${moved} صندوق إلى ${nextDay}`);
+      alert(`تم ترحيل أرصدة ${moved} صندوق كرصيد افتتاحي ليوم ${nextDay}`);
+      persist();
+    }
+
     function nextVoucherNum(kind){
       const nums=db.vouchers.filter(v=>v.kind===kind).map(v=>parseInt(String(v.num||'0'),10)).filter(n=>Number.isFinite(n)&&n>0);
       return String((nums.length?Math.max(...nums):0)+1);
@@ -665,7 +756,7 @@
     function applyPaperSize(){ db.company.paper=setPaper.value; persist(); }
     function saveSettings(){ db.company.name=setCompany.value.trim()||db.company.name; db.company.addr=setAddr.value.trim()||db.company.addr; persist(); }
     function exportJson(){ const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='samaa-ghaith-backup.json'; a.click(); }
-    function importJson(e){ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{try{const d=JSON.parse(r.result);if(d.coa&&d.entries){db=d;if(!db.openingBalances)db.openingBalances={};persist();}}catch{alert('ملف غير صالح');}}; r.readAsText(f); }
+    function importJson(e){ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{try{const d=JSON.parse(r.result);if(d.coa&&d.entries){db=d;if(!db.openingBalances)db.openingBalances={};if(!Array.isArray(db.dailyIncomes))db.dailyIncomes=[];if(!db.rolledDays)db.rolledDays={};persist();}}catch{alert('ملف غير صالح');}}; r.readAsText(f); }
     function syncOpeningEntry(year,code,amt){
       const id=`OB-${year}-${code}`;
       db.entries=db.entries.filter(e=>e.id!==id);
@@ -749,7 +840,7 @@
         const noteText=(v.note&&v.note.trim())||((isOut?voNote.value:viNote.value)||'').trim()||'-';
         const sigsHtml = isOut
           ? `<div class="p-sigs"><div>توقيع المستلم</div><div>توقيع الصندوق</div><div>توقيع المحاسب</div></div>`
-          : '';
+          : `<div class="p-sig-single"><div>توقيع المستلم / الصندوق</div></div>`;
         body=`
           <div class="p-title-wrap"><div class="p-title">${isOut?'سند صرف':'سند قبض'}</div></div>
           <div class="p-meta-row"><span>رقم السند: ${v.num}</span><span>النوع: ${v.payType==='credit'?'آجل':'نقدي'}</span><span>التاريخ: ${v.date} ${timePart}</span></div>
@@ -780,13 +871,25 @@
       printArea.innerHTML=`<div class="p-top"><div class="p-ar">${c.name}<small>${c.addr}</small></div><img src="${c.logo}" onerror="this.style.display='none'" /><div class="p-en">AL GHAITH FOR WATER DESALINATION<small>770049260 - 771287855</small></div></div>${body}`;
       window.print();
     }
+    function populateReportAccounts(){
+      const t=repType.value;
+      const boxes=db.coa.filter(a=>a.code.startsWith('121')&&a.code.length>3);
+      const custs=db.coa.filter(a=>a.code.startsWith('123')&&a.code.length>3);
+      const emps=db.coa.filter(a=>(a.code.startsWith('125')||a.code.startsWith('211'))&&a.code.length>3);
+      const all=db.coa.filter(a=>a.code.length>=3);
+      const list=t==='box'?boxes:t==='customer'?custs:t==='employee'?emps:all;
+      const prev=repAccount.value;
+      repAccount.innerHTML=list.map(a=>`<option value="${a.code}">${a.code} - ${a.name}</option>`).join('');
+      if(prev&&list.some(a=>a.code===prev))repAccount.value=prev;
+    }
+    function onRepTypeChange(){ populateReportAccounts(); renderReports(); }
     function renderReports(){
+      populateReportAccounts();
       const accCode=repAccount.value;
       const from=repFrom.value||'', to=repTo.value||'';
       const inRange=(d)=>(!from||d>=from)&&(!to||d<=to);
-      if(repType.value==='box'||repType.value==='sub'){
-        const isBox=repType.value==='box';
-        const targetCode=accCode||(isBox?'12101':'12301');
+      if(repType.value==='box'||repType.value==='customer'||repType.value==='employee'||repType.value==='sub'){
+        const targetCode=accCode||(repType.value==='box'?'12101':repType.value==='customer'?'12301':'12501');
         const targetAcc=db.coa.find(a=>a.code===targetCode)||{code:targetCode,name:targetCode};
         let running=0, drTotal=0, crTotal=0;
         const rows=[];
@@ -798,9 +901,9 @@
           running+=(d-c); drTotal+=d; crTotal+=c;
           rows.push(`<tr><td>${e.date}</td><td>${e.ref}</td><td>${e.note}</td><td>${d?d.toFixed(2):''}</td><td>${c?c.toFixed(2):''}</td><td>${running.toFixed(2)}</td></tr>`);
         }
-        const title=isBox?`كشف حساب الصندوق (تفصيلي) — ${targetAcc.name} - ${targetAcc.code}`:`كشف حساب فرعي — ${targetAcc.code} - ${targetAcc.name}`;
+        const label=repType.value==='box'?'حركة صندوق':repType.value==='customer'?'كشف حساب عميل':repType.value==='employee'?'كشف حساب موظف/سلفة':'كشف حساب فرعي';
         repContent.innerHTML=`
-          <div class="p-report-head"><b>${title}</b><span>الفترة: ${from||'البداية'} إلى ${to||'اليوم'}</span><span>العملة: ريال يمني</span></div>
+          <div class="p-report-head"><b>${label} — ${targetAcc.code} - ${targetAcc.name}</b><span>الفترة: ${from||'البداية'} إلى ${to||'اليوم'}</span><span>العملة: ريال يمني</span></div>
           <table><thead><tr><th>التاريخ</th><th>المستند</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="6">لا توجد حركات</td></tr>'}</tbody></table>
           <div class="p-summary-box">إجمالي المدين: <b>${drTotal.toFixed(2)}</b> | إجمالي الدائن: <b>${crTotal.toFixed(2)}</b> | الرصيد الختامي: <b>${running.toFixed(2)}</b></div>
         `;
@@ -826,16 +929,23 @@
       dashEntries.innerHTML=db.entries.slice(0,10).map(e=>`<tr><td>${e.date}</td><td>${e.ref}</td><td>${e.debit} / ${e.credit}</td><td>${e.note}</td><td>${e.amount.toFixed(2)}</td></tr>`).join('');
       renderCoa();
       const boxOpts=boxes.map(b=>`<option value="${b.code}">${b.code} - ${b.name}</option>`).join(''); boxSelect.innerHTML=voBox.innerHTML=viBox.innerHTML=saleBox.innerHTML=boxOpts;
+      if(!dailyIncomeDate.value)dailyIncomeDate.value=today;
+      if(!closeDayDate.value)closeDayDate.value=today;
+      dailyIncomeList.innerHTML=db.dailyIncomes.map(d=>{
+        const b=db.coa.find(a=>a.code===d.box);
+        return `<tr><td>${d.date}</td><td>${b?b.name:d.box}</td><td>${Number(d.amount).toFixed(2)}</td><td>${d.note}</td><td><button class="secondary" onclick="editDailyIncome('${d.id}')">تعديل</button> <button class="danger" onclick="deleteDailyIncome('${d.id}')">حذف</button></td></tr>`;
+      }).join('')||'<tr><td colspan="5">لا يوجد دخل يومي مسجل</td></tr>';
       const accOpts=db.coa.filter(a=>a.code.length>=3).map(a=>`<option value="${a.code}">${a.code} - ${a.name}</option>`).join('');
-      const prevRepAcc=repAccount.value, prevObAcc=obAccSelect.value;
-      voAccount.innerHTML=viAccount.innerHTML=prodSource.innerHTML=repAccount.innerHTML=obAccSelect.innerHTML=accOpts;
-      if(prevRepAcc)repAccount.value=prevRepAcc;
+      const prevObAcc=obAccSelect.value;
+      voAccount.innerHTML=viAccount.innerHTML=prodSource.innerHTML=obAccSelect.innerHTML=accOpts;
       if(prevObAcc)obAccSelect.value=prevObAcc;
       syncCostCenter('voAccount','voCost'); syncCostCenter('viAccount','viCost');
       saleItem.innerHTML=db.items.map(i=>`<option value="${i.code}">${i.code} - ${i.name}</option>`).join(''); saleCustomer.innerHTML=db.entities.filter(e=>e.kind==='customer').map(e=>`<option value="${e.code}">${e.code} - ${e.name}</option>`).join('');
       if(!editingVoucherId){voNum.value=nextVoucherNum('out'); viNum.value=nextVoucherNum('in');} if(!voDate.value)voDate.value=today; if(!viDate.value)viDate.value=today;
       const activeOut=getActiveVoucher('out');
       voStatus.innerHTML=activeOut?`السند المحدد ${activeOut.num}: <span class="${activeOut.posted?'status-posted':'status-draft'}">${activeOut.posted?'مرحّل (محمي)':'مسودة'}</span>`:'';
+      const activeIn=getActiveVoucher('in');
+      viStatus.innerHTML=activeIn?`السند المحدد ${activeIn.num}: <span class="${activeIn.posted?'status-posted':'status-draft'}">${activeIn.posted?'مرحّل (محمي)':'مسودة'}</span>`:'';
       voList.innerHTML=db.vouchers.filter(v=>v.kind==='out').map(v=>`<tr><td>${v.num}</td><td>${v.date}</td><td>${v.payType==='credit'?'آجل':'نقدي'}</td><td>${v.box}</td><td>${v.account}</td><td>${v.amount.toFixed(2)}</td><td><span class="${v.posted?'status-posted':'status-draft'}">${v.posted?'مرحّل':'مسودة'}</span></td><td><button class="secondary" onclick="editVoucherById('${v.id}')">تعديل</button></td></tr>`).join('');
       viList.innerHTML=db.vouchers.filter(v=>v.kind==='in').map(v=>`<tr><td>${v.num}</td><td>${v.date}</td><td>${v.payType==='credit'?'آجل':'نقدي'}</td><td>${v.box}</td><td>${v.account}</td><td>${v.amount.toFixed(2)}</td><td><span class="${v.posted?'status-posted':'status-draft'}">${v.posted?'مرحّل':'مسودة'}</span></td><td><button class="secondary" onclick="editVoucherById('${v.id}')">تعديل</button></td></tr>`).join('');
       salesList.innerHTML=db.sales.map(s=>`<tr><td>${s.num}</td><td>${s.customer}</td><td>${s.item}</td><td>${s.qty}</td><td>${s.total.toFixed(2)}</td><td>${s.payType==='cash'?'نقدي':'آجل'}</td></tr>`).join('');
