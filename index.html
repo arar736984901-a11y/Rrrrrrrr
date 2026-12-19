@@ -420,10 +420,14 @@
         vouchers:[],sales:[],productions:[],entries:[],logs:[]
       };
     }
-    let db = JSON.parse(localStorage.getItem(DB_KEY) || localStorage.getItem('samaa_ghaith_clean_v39') || localStorage.getItem('samaa_ghaith_clean_v38') || localStorage.getItem('samaa_ghaith_clean_v37') || 'null') || defaultDb();
+    let db = defaultDb();
+    try{
+      const raw = localStorage.getItem(DB_KEY) || localStorage.getItem('samaa_ghaith_clean_v39') || localStorage.getItem('samaa_ghaith_clean_v38') || localStorage.getItem('samaa_ghaith_clean_v37');
+      if(raw){ const parsed = JSON.parse(raw); if(parsed && Array.isArray(parsed.coa)) db = parsed; }
+    }catch(_){ db = defaultDb(); }
     if(!db.openingBalances) db.openingBalances = {};
     let lastVoucher = null, lastInvoice = null, editingVoucherId = null, tabHistory = ['dashboard'];
-    function persist(){ localStorage.setItem(DB_KEY, JSON.stringify(db)); renderAll(); }
+    function persist(){ try{ localStorage.setItem(DB_KEY, JSON.stringify(db)); }catch(_){} renderAll(); }
     function addLog(event){ db.logs.unshift({time:new Date().toLocaleString('ar-YE'),user:db.currentUser,event}); db.logs=db.logs.slice(0,200); }
     function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('open'); }
     function openTab(id, pushHistory=true){
@@ -843,7 +847,11 @@
       renderReports();
     }
     if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{});}
-    if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+    if('serviceWorker' in navigator){
+      window.addEventListener('load',()=>{
+        navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});}).catch(()=>{});
+      });
+    }
     renderAll();
   </script>
 </body>
