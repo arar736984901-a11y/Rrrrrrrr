@@ -1,21 +1,20 @@
-const CACHE_NAME = 'samaa-ghaith-v38';
-const ASSETS = [
+const CACHE_NAME = 'samaa-ghaith-v41';
+const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json',
-  './sw.js',
-  './assets/logo.png'
+  './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(
-        ASSETS.map((url) =>
+    caches.open(CACHE_NAME).then((cache) => {
+      return Promise.allSettled(
+        CORE_ASSETS.map((url) =>
           cache.add(url).catch(() => null)
         )
-      )
-    ).then(() => self.skipWaiting())
+      );
+    })
   );
 });
 
@@ -40,36 +39,23 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
-          }
-          return res;
-        })
-        .catch(() =>
-          caches.match(req).then((cached) => cached || caches.match('./index.html'))
-        )
-    );
-    return;
-  }
-
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+    fetch(req)
+      .then((networkRes) => {
+        if (networkRes && networkRes.ok && networkRes.type === 'basic') {
+          const copy = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+        }
+        return networkRes;
+      })
+      .catch(() =>
+        caches.match(req).then((cached) => {
+          if (cached) return cached;
+          if (req.mode === 'navigate') {
+            return caches.match('./index.html') || caches.match('./');
           }
-          return res;
+          return new Response('', { status: 503, statusText: 'Offline' });
         })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
+      )
   );
 });
