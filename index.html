@@ -354,7 +354,7 @@
           <h3 style="margin:0">التقارير وكشوف الحساب</h3>
           <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
             <select id="repType" onchange="onRepTypeChange()">
-              <option value="box">حركة صندوق (مستقل)</option>
+              <option value="box">حركة صندوق شامل (مستقل)</option>
               <option value="customer">كشف حساب عميل (مستقل)</option>
               <option value="employee">كشف حساب موظف/سلفة (مستقل)</option>
               <option value="sub">كشف حساب فرعي</option>
@@ -684,6 +684,11 @@
         viAccount.value=v.account; syncCostCenter('viAccount','viCost'); viAmount.value=v.amount; updateTafqeet('viAmount','viTafqeet','viCurrency'); viNote.value=v.note;
       }
     }
+    function printVoucherById(id, copyLabel='أصل'){
+      const v=db.vouchers.find(x=>x.id===id); if(!v)return alert('السند غير موجود');
+      lastVoucher=v;
+      printDoc(v.kind==='out'?'voucher_out':'voucher_in', copyLabel);
+    }
     function postVoucher(kind){ const v=getActiveVoucher(kind); if(!v)return alert('احفظ السند أولاً'); postVoucherById(v.id); }
     function postVoucherById(id){
       const v=db.vouchers.find(x=>x.id===id); if(!v||v.posted)return;
@@ -888,8 +893,51 @@
       const accCode=repAccount.value;
       const from=repFrom.value||'', to=repTo.value||'';
       const inRange=(d)=>(!from||d>=from)&&(!to||d<=to);
-      if(repType.value==='box'||repType.value==='customer'||repType.value==='employee'||repType.value==='sub'){
-        const targetCode=accCode||(repType.value==='box'?'12101':repType.value==='customer'?'12301':'12501');
+
+      if(repType.value==='box'){
+        const targetCode=accCode||'12101';
+        const targetAcc=db.coa.find(a=>a.code===targetCode)||{code:targetCode,name:targetCode};
+        let opening=0, drTotal=0, crTotal=0;
+        const rows=[];
+        for(const e of db.entries){
+          const isDr=e.debit===targetCode, isCr=e.credit===targetCode;
+          if(!isDr&&!isCr)continue;
+          const isOpeningRef=String(e.id||'').startsWith('DAYOB-')||String(e.id||'').startsWith('OB-')||String(e.id||'').startsWith('OP-')||String(e.ref||'').includes('افتتاحي');
+          if(from&&e.date<from){opening+=(isDr?e.amount:-e.amount);continue;}
+          if(to&&e.date>to)continue;
+          if(isOpeningRef&&!from){opening+=(isDr?e.amount:-e.amount);continue;}
+          const d=isDr?e.amount:0, c=isCr?e.amount:0;
+          drTotal+=d; crTotal+=c;
+          rows.push(`<tr><td>${e.date}</td><td>${e.ref}</td><td>${e.note}</td><td>${d?d.toFixed(2):''}</td><td>${c?c.toFixed(2):''}</td><td>${(opening+drTotal-crTotal).toFixed(2)}</td></tr>`);
+        }
+        const netClosing=opening+drTotal-crTotal;
+        const draftCount=db.vouchers.filter(v=>v.box===targetCode&&!v.posted&&(!from||v.date>=from)&&(!to||v.date<=to)).length;
+        repContent.innerHTML=`
+          <div class="p-report-head">
+            <b>حركة صندوق شامل — ${targetAcc.code} - ${targetAcc.name}</b>
+            <span>الفترة: ${from||'البداية'} إلى ${to||'اليوم'}</span>
+            <span>الرصيد الافتتاحي: <b>${opening.toFixed(2)}</b></span>
+          </div>
+          <table>
+            <thead><tr><th>التاريخ</th><th>المستند</th><th>البيان</th><th>الدخل (مدين)</th><th>الصرف (دائن)</th><th>الرصيد</th></tr></thead>
+            <tbody>
+              <tr><td>${from||'-'}</td><td>رصيد افتتاحي</td><td>رصيد بداية الفترة</td><td>${opening>=0?opening.toFixed(2):''}</td><td>${opening<0?Math.abs(opening).toFixed(2):''}</td><td>${opening.toFixed(2)}</td></tr>
+              ${rows.join('')||'<tr><td colspan="6">لا توجد حركات مرحلة في هذه الفترة</td></tr>'}
+            </tbody>
+          </table>
+          <div class="p-summary-box">
+            الرصيد الافتتاحي: <b>${opening.toFixed(2)}</b> |
+            الدخل منه: <b>${drTotal.toFixed(2)}</b> |
+            الخرج منه: <b>${crTotal.toFixed(2)}</b> |
+            الصافي المتبقي (رصيد افتتاحي لليوم التالي): <b>${netClosing.toFixed(2)}</b>
+            ${draftCount?`<br><small>تنبيه: يوجد ${draftCount} سند غير مرحّل (مسودة) على هذا الصندوق لم يُحتسب في الصافي.</small>`:''}
+          </div>
+        `;
+        return;
+      }
+
+      if(repType.value==='customer'||repType.value==='employee'||repType.value==='sub'){
+        const targetCode=accCode||(repType.value==='customer'?'12301':'12501');
         const targetAcc=db.coa.find(a=>a.code===targetCode)||{code:targetCode,name:targetCode};
         let running=0, drTotal=0, crTotal=0;
         const rows=[];
@@ -901,7 +949,7 @@
           running+=(d-c); drTotal+=d; crTotal+=c;
           rows.push(`<tr><td>${e.date}</td><td>${e.ref}</td><td>${e.note}</td><td>${d?d.toFixed(2):''}</td><td>${c?c.toFixed(2):''}</td><td>${running.toFixed(2)}</td></tr>`);
         }
-        const label=repType.value==='box'?'حركة صندوق':repType.value==='customer'?'كشف حساب عميل':repType.value==='employee'?'كشف حساب موظف/سلفة':'كشف حساب فرعي';
+        const label=repType.value==='customer'?'كشف حساب عميل':repType.value==='employee'?'كشف حساب موظف/سلفة':'كشف حساب فرعي';
         repContent.innerHTML=`
           <div class="p-report-head"><b>${label} — ${targetAcc.code} - ${targetAcc.name}</b><span>الفترة: ${from||'البداية'} إلى ${to||'اليوم'}</span><span>العملة: ريال يمني</span></div>
           <table><thead><tr><th>التاريخ</th><th>المستند</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="6">لا توجد حركات</td></tr>'}</tbody></table>
@@ -946,8 +994,8 @@
       voStatus.innerHTML=activeOut?`السند المحدد ${activeOut.num}: <span class="${activeOut.posted?'status-posted':'status-draft'}">${activeOut.posted?'مرحّل (محمي)':'مسودة'}</span>`:'';
       const activeIn=getActiveVoucher('in');
       viStatus.innerHTML=activeIn?`السند المحدد ${activeIn.num}: <span class="${activeIn.posted?'status-posted':'status-draft'}">${activeIn.posted?'مرحّل (محمي)':'مسودة'}</span>`:'';
-      voList.innerHTML=db.vouchers.filter(v=>v.kind==='out').map(v=>`<tr><td>${v.num}</td><td>${v.date}</td><td>${v.payType==='credit'?'آجل':'نقدي'}</td><td>${v.box}</td><td>${v.account}</td><td>${v.amount.toFixed(2)}</td><td><span class="${v.posted?'status-posted':'status-draft'}">${v.posted?'مرحّل':'مسودة'}</span></td><td><button class="secondary" onclick="editVoucherById('${v.id}')">تعديل</button></td></tr>`).join('');
-      viList.innerHTML=db.vouchers.filter(v=>v.kind==='in').map(v=>`<tr><td>${v.num}</td><td>${v.date}</td><td>${v.payType==='credit'?'آجل':'نقدي'}</td><td>${v.box}</td><td>${v.account}</td><td>${v.amount.toFixed(2)}</td><td><span class="${v.posted?'status-posted':'status-draft'}">${v.posted?'مرحّل':'مسودة'}</span></td><td><button class="secondary" onclick="editVoucherById('${v.id}')">تعديل</button></td></tr>`).join('');
+      voList.innerHTML=db.vouchers.filter(v=>v.kind==='out').map(v=>`<tr><td>${v.num}</td><td>${v.date}</td><td>${v.payType==='credit'?'آجل':'نقدي'}</td><td>${v.box}</td><td>${v.account}</td><td>${v.amount.toFixed(2)}</td><td><span class="${v.posted?'status-posted':'status-draft'}">${v.posted?'مرحّل':'مسودة'}</span></td><td><button class="secondary" onclick="editVoucherById('${v.id}')">تعديل</button> <button onclick="printVoucherById('${v.id}','أصل')">طباعة</button></td></tr>`).join('');
+      viList.innerHTML=db.vouchers.filter(v=>v.kind==='in').map(v=>`<tr><td>${v.num}</td><td>${v.date}</td><td>${v.payType==='credit'?'آجل':'نقدي'}</td><td>${v.box}</td><td>${v.account}</td><td>${v.amount.toFixed(2)}</td><td><span class="${v.posted?'status-posted':'status-draft'}">${v.posted?'مرحّل':'مسودة'}</span></td><td><button class="secondary" onclick="editVoucherById('${v.id}')">تعديل</button> <button onclick="printVoucherById('${v.id}','أصل')">طباعة</button></td></tr>`).join('');
       salesList.innerHTML=db.sales.map(s=>`<tr><td>${s.num}</td><td>${s.customer}</td><td>${s.item}</td><td>${s.qty}</td><td>${s.total.toFixed(2)}</td><td>${s.payType==='cash'?'نقدي':'آجل'}</td></tr>`).join('');
       prodList.innerHTML=db.productions.map(p=>`<tr><td>${p.date}</td><td>${p.qty}</td><td>${p.cost.toFixed(2)}</td><td>${p.source}</td></tr>`).join('');
       entList.innerHTML=db.entities.map(e=>`<tr><td>${KIND_AR[e.kind]||e.kind}</td><td>${e.code}</td><td>${e.name}</td><td>${e.phone||'-'}</td></tr>`).join('');
