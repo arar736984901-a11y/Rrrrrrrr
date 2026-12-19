@@ -557,13 +557,14 @@
       const payType=isOut?voPayType.value:viPayType.value;
       if(db.lockedYears.includes(Number(date.slice(0,4))))return alert('السنة مقفلة');
       if(!amt)return alert('أدخل المبلغ');
+      const noteVal=(isOut?voNote.value:viNote.value).trim()||(isOut?'سند صرف':'سند قبض');
       if(editingVoucherId){
         const old=db.vouchers.find(x=>x.id===editingVoucherId);
         if(old&&old.kind===kind){
           if(old.posted){db.entries=db.entries.filter(e=>e.id!=='V-'+old.id);old.posted=false;}
           old.date=date; old.payType=payType; old.box=box; old.account=acc;
           old.currency=isOut?voCurrency.value:viCurrency.value; old.amount=amt;
-          old.note=(isOut?voNote.value:viNote.value).trim()||(isOut?'سند صرف':'سند قبض');
+          old.note=noteVal;
           lastVoucher=old; editingVoucherId=null;
           if(autoPost)return postVoucherById(old.id);
           return persist();
@@ -572,7 +573,7 @@
       const v={
         id:kind+'_'+Date.now(),kind,num:nextVoucherNum(kind),date,payType,box,account:acc,
         currency:isOut?voCurrency.value:viCurrency.value,amount:amt,
-        note:(isOut?voNote.value:viNote.value).trim()||(isOut?'سند صرف':'سند قبض'),posted:false
+        note:noteVal,posted:false
       };
       db.vouchers.unshift(v); lastVoucher=v;
       if(autoPost)return postVoucherById(v.id);
@@ -626,7 +627,7 @@
       const date=v?v.date:(isOut?voDate.value:viDate.value)||new Date().toISOString().slice(0,10);
       const amt=Number(v?v.amount:(isOut?voAmount.value:viAmount.value)||0).toFixed(2);
       const curr=v?v.currency:(isOut?voCurrency.value:viCurrency.value);
-      const note=v?v.note:((isOut?voNote.value:viNote.value)||'-');
+      const note=(v&&v.note&&v.note.trim())||((isOut?voNote.value:viNote.value)||'').trim()||'-';
       const actionLine=isOut
         ? `نُشعركم بأنه تم سحب مبلغ (${amt} ${curr}) على حساب (${acc?acc.name:accCode}) من صندوق (${box?box.name:boxCode}).`
         : `نُشعركم بأنه تم قبض مبلغ (${amt} ${curr}) لحساب (${acc?acc.name:accCode}) في صندوق (${box?box.name:boxCode}).`;
@@ -745,6 +746,7 @@
         const copy=copyLabel||'أصل';
         const currCode=v.currency==='ريال سعودي'?'SAR':v.currency==='دولار'?'USD':'YER';
         const wordsText=tafqeet(v.amount,v.currency)||'-';
+        const noteText=(v.note&&v.note.trim())||((isOut?voNote.value:viNote.value)||'').trim()||'-';
         const sigsHtml = isOut
           ? `<div class="p-sigs"><div>توقيع المستلم</div><div>توقيع الصندوق</div><div>توقيع المحاسب</div></div>`
           : '';
@@ -753,7 +755,7 @@
           <div class="p-meta-row"><span>رقم السند: ${v.num}</span><span>النوع: ${v.payType==='credit'?'آجل':'نقدي'}</span><span>التاريخ: ${v.date} ${timePart}</span></div>
           <table class="p-grid"><tr><td class="lbl" style="width:20%">الصندوق</td><td>${box?box.name:v.box}</td><td class="lbl" style="width:18%">النسخة</td><td style="width:18%">${copy}</td></tr></table>
           <div class="p-verb">${isOut?'يقيد على حساب :':'يقيد إلى حساب :'}</div>
-          <table class="p-tbl"><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>المبلغ رقماً</th><th>العملة</th><th>البيان</th></tr></thead><tbody><tr><td>${v.account}</td><td>${acc?acc.name:''}</td><td>${Number(v.amount).toFixed(2)}</td><td>${v.currency}</td><td>${v.note||''}</td></tr></tbody></table>
+          <table class="p-tbl"><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>المبلغ رقماً</th><th>العملة</th><th>البيان</th></tr></thead><tbody><tr><td>${v.account}</td><td>${acc?acc.name:''}</td><td>${Number(v.amount).toFixed(2)}</td><td>${v.currency}</td><td>${noteText}</td></tr></tbody></table>
           <table class="p-foot-tbl" style="margin-top:6px"><tr><td class="lbl" style="width:15%">الإجمالي:</td><td style="width:15%"><b>${Number(v.amount).toFixed(2)}</b></td><td style="width:10%"><b>${currCode}</b></td><td colspan="2"><b>${wordsText}</b></td></tr></table>
           ${sigsHtml}
           <div class="p-meta-bottom"><span>المستخدم: ${db.currentUser}</span><span>تاريخ الطباعة: ${printStamp}</span></div>
@@ -848,9 +850,7 @@
     }
     if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{});}
     if('serviceWorker' in navigator){
-      window.addEventListener('load',()=>{
-        navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});}).catch(()=>{});
-      });
+      navigator.serviceWorker.getRegistrations().then((regs)=>regs.forEach((r)=>r.unregister())).catch(()=>{});
     }
     renderAll();
   </script>
